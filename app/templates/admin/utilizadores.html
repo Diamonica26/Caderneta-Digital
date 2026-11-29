@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block conteudo %}
+<section class="cartao">
+  <h1>Utilizadores</h1>
+  <table>
+    <thead><tr><th>Nome</th><th>Utilizador</th><th>Perfil</th><th>Estado</th><th></th></tr></thead>
+    <tbody>
+    {% for u in users %}
+      <tr>
+        <td>{{ u.nome }}</td>
+        <td>{{ u.username }}</td>
+        <td>{{ u.perfil_nome }}</td>
+        <td>{{ 'Activa' if u.ativo else 'Desactivada' }}</td>
+        <td>
+          {% if u.id != current_user.id %}
+          <form method="post" action="{{ url_for('admin.alternar_ativo', user_id=u.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="secundario">{{ 'Desactivar' if u.ativo else 'Activar' }}</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section class="cartao">
+  <h2>Novo utilizador</h2>
+  <form method="post" action="{{ url_for('admin.novo_utilizador') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Nome completo <input type="text" name="nome" required></label>
+    <label>Utilizador <input type="text" name="username" required></label>
+    <label>Palavra-passe (mínimo 8 caracteres) <input type="password" name="password" minlength="8" required></label>
+    <label>Perfil
+      <select name="perfil" required>
+        {% for chave, nome in perfis.items() %}<option value="{{ chave }}">{{ nome }}</option>{% endfor %}
+      </select>
+    </label>
+    <button type="submit">Criar</button>
+  </form>
+</section>
+{% endblock %}

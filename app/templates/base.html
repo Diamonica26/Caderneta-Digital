@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Caderneta Digital{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topo">
+    <a class="marca" href="{{ url_for('auth.index') }}">Caderneta Digital</a>
+    {% if current_user.is_authenticated %}
+    <nav>
+      {% if current_user.perfil == 'administrador' %}
+      <a href="{{ url_for('admin.index') }}">Administração</a>
+      <a href="{{ url_for('admin.utilizadores') }}">Utilizadores</a>
+      {% endif %}
+      <a href="{{ url_for('coordenador.index') }}">Turno</a>
+    </nav>
+    <form method="post" action="{{ url_for('auth.logout') }}" class="sair">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <span>{{ current_user.nome }} · {{ current_user.perfil_nome }}</span>
+      <button type="submit">Terminar sessão</button>
+    </form>
+    {% endif %}
+  </header>
+  <main>
+    {% with mensagens = get_flashed_messages(with_categories=true) %}
+      {% for categoria, texto in mensagens %}
+        <p class="aviso {{ categoria }}">{{ texto }}</p>
+      {% endfor %}
+    {% endwith %}
+    {% block conteudo %}{% endblock %}
+  </main>
+</body>
+</html>

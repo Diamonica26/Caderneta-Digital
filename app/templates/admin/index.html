@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block conteudo %}
+<section class="cartao">
+  <h1>Administração</h1>
+  <p>Há {{ total }} utilizador(es) registado(s).</p>
+  <p><a href="{{ url_for('admin.utilizadores') }}">Gerir utilizadores</a></p>
+</section>
+{% endblock %}
