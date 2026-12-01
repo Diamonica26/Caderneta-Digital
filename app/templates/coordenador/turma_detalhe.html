@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block titulo %}{{ turma.nome }} · Caderneta Digital{% endblock %}
+{% block conteudo %}
+<p><a href="{{ url_for('coordenador.turmas') }}">← Todas as turmas</a></p>
+
+<section class="cartao">
+  <h1>{{ turma.nome }}
+    <span class="selo {{ 'ok' if turma.ativa else 'off' }}">{{ 'Activa' if turma.ativa else 'Desactivada' }}</span>
+  </h1>
+  <p>{{ turma.ano_letivo }} · {{ turma.turno_nome }} · {{ turma.total_alunos_ativos }} aluno(s) activo(s)</p>
+</section>
+
+<section class="cartao">
+  <h2>Alunos da turma</h2>
+  {% if turma.alunos %}
+  <div class="tabela-scroll">
+  <table>
+    <thead><tr><th>Nº</th><th>Nome</th><th>Encarregado</th><th>Estado</th><th></th></tr></thead>
+    <tbody>
+    {% for a in turma.alunos %}
+      <tr class="{{ '' if a.ativo else 'esbatido' }}">
+        <td>{{ a.numero }}</td>
+        <td>{{ a.nome }}</td>
+        <td>{{ a.encarregado_nome or '—' }}</td>
+        <td><span class="selo {{ 'ok' if a.ativo else 'off' }}">{{ 'Activo' if a.ativo else 'Desactivado' }}</span></td>
+        <td><div class="acoes-linha"><a class="botao secundario" href="{{ url_for('coordenador.editar_aluno', aluno_id=a.id) }}">Editar</a></div></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <p class="vazio">Esta turma ainda não tem alunos.</p>
+  {% endif %}
+  <p><a class="botao" href="{{ url_for('coordenador.novo_aluno') }}">Registar aluno</a></p>
+</section>
+
+<section class="cartao">
+  <h2>Editar turma</h2>
+  <form method="post" action="{{ url_for('coordenador.editar_turma', turma_id=turma.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Nome da turma <input type="text" name="nome" value="{{ turma.nome }}" required></label>
+    <label>Ano lectivo <input type="text" name="ano_letivo" value="{{ turma.ano_letivo }}" pattern="\d{4}/\d{4}" required></label>
+    <label>Turno
+      <select name="turno" required>
+        {% for chave, nome in turnos.items() %}<option value="{{ chave }}" {{ 'selected' if chave == turma.turno }}>{{ nome }}</option>{% endfor %}
+      </select>
+    </label>
+    <button type="submit">Guardar</button>
+  </form>
+</section>
+{% endblock %}

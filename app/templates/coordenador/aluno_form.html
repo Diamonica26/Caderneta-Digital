@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block titulo %}{{ 'Editar aluno' if aluno else 'Novo aluno' }} · Caderneta Digital{% endblock %}
+{% block conteudo %}
+{% set v_numero = form.get('numero', aluno.numero if aluno else '') %}
+{% set v_nome = form.get('nome', aluno.nome if aluno else '') %}
+{% set v_nasc = form.get('data_nascimento', aluno.data_nascimento.isoformat() if aluno and aluno.data_nascimento else '') %}
+{% set v_enc = form.get('encarregado_nome', (aluno.encarregado_nome or '') if aluno else '') %}
+{% set v_cont = form.get('encarregado_contacto', (aluno.encarregado_contacto or '') if aluno else '') %}
+{% set v_turma = form.get('turma_id', (aluno.turma_id|string) if aluno and aluno.turma_id else '') %}
+
+<p><a href="{{ url_for('coordenador.alunos') }}">← Todos os alunos</a></p>
+<section class="cartao estreito largo">
+  <h1>{{ 'Editar aluno' if aluno else 'Novo aluno' }}</h1>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Número de processo <input type="text" name="numero" value="{{ v_numero }}" required></label>
+    <label>Nome completo <input type="text" name="nome" value="{{ v_nome }}" required></label>
+    <label>Data de nascimento <input type="date" name="data_nascimento" value="{{ v_nasc }}"></label>
+    <label>Turma
+      <select name="turma_id">
+        <option value="">— Sem turma —</option>
+        {% for t in turmas %}<option value="{{ t.id }}" {{ 'selected' if v_turma == t.id|string }}>{{ t.nome }} ({{ t.ano_letivo }}, {{ t.turno_nome }}){{ '' if t.ativa else ' — desactivada' }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Encarregado de educação <input type="text" name="encarregado_nome" value="{{ v_enc }}"></label>
+    <label>Contacto do encarregado <input type="tel" name="encarregado_contacto" value="{{ v_cont }}"></label>
+    <button type="submit">{{ 'Guardar' if aluno else 'Registar aluno' }}</button>
+  </form>
+</section>
+{% endblock %}
