@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block titulo %}Alunos · Caderneta Digital{% endblock %}
+{% block conteudo %}
+<section class="cartao">
+  <div class="cabecalho-cartao">
+    <h1>Alunos</h1>
+    <a class="botao" href="{{ url_for('coordenador.novo_aluno') }}">Registar aluno</a>
+  </div>
+
+  <form method="get" class="filtros">
+    <label>Pesquisar <input type="search" name="q" value="{{ q }}" placeholder="Nome ou nº de processo"></label>
+    <label>Turma
+      <select name="turma">
+        <option value="">Todas</option>
+        <option value="sem" {{ 'selected' if turma_sel == 'sem' }}>Sem turma</option>
+        {% for t in turmas %}<option value="{{ t.id }}" {{ 'selected' if turma_sel == t.id|string }}>{{ t.nome }} ({{ t.ano_letivo }})</option>{% endfor %}
+      </select>
+    </label>
+    <label>Estado
+      <select name="estado">
+        <option value="activos" {{ 'selected' if estado == 'activos' }}>Activos</option>
+        <option value="desactivados" {{ 'selected' if estado == 'desactivados' }}>Desactivados</option>
+        <option value="todos" {{ 'selected' if estado == 'todos' }}>Todos</option>
+      </select>
+    </label>
+    <button type="submit">Filtrar</button>
+  </form>
+
+  {% if alunos %}
+  <div class="tabela-scroll">
+  <table>
+    <thead><tr><th>Nº</th><th>Nome</th><th>Turma</th><th>Encarregado</th><th>Estado</th><th></th></tr></thead>
+    <tbody>
+    {% for a in alunos %}
+      <tr class="{{ '' if a.ativo else 'esbatido' }}">
+        <td>{{ a.numero }}</td>
+        <td>{{ a.nome }}</td>
+        <td>{% if a.turma %}<a href="{{ url_for('coordenador.turma_detalhe', turma_id=a.turma.id) }}">{{ a.turma.nome }}</a>{% else %}<span class="selo alerta">Sem turma</span>{% endif %}</td>
+        <td>{{ a.encarregado_nome or '—' }}{% if a.encarregado_contacto %}<br><small>{{ a.encarregado_contacto }}</small>{% endif %}</td>
+        <td><span class="selo {{ 'ok' if a.ativo else 'off' }}">{{ 'Activo' if a.ativo else 'Desactivado' }}</span></td>
+        <td><div class="acoes-linha">
+          <a class="botao secundario" href="{{ url_for('coordenador.editar_aluno', aluno_id=a.id) }}">Editar</a>
+          <form method="post" action="{{ url_for('coordenador.alternar_aluno', aluno_id=a.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="secundario">{{ 'Desactivar' if a.ativo else 'Activar' }}</button>
+          </form>
+        </div></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="contagem">{{ alunos|length }} aluno(s)</p>
+  {% else %}
+  <p class="vazio">Nenhum aluno encontrado.</p>
+  {% endif %}
+</section>
+{% endblock %}

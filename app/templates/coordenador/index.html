@@ -2,6 +2,21 @@
 {% block conteudo %}
 <section class="cartao">
   <h1>Turno</h1>
-  <p>Olá, {{ current_user.nome }}. Aqui vão aparecer os alunos e as ocorrências nas próximas issues.</p>
+  <p>Olá, {{ current_user.nome }}.</p>
+  <div class="resumo">
+    <a class="numero" href="{{ url_for('coordenador.turmas') }}">
+      <strong>{{ total_turmas }}</strong><span>turma(s) activa(s)</span>
+    </a>
+    <a class="numero" href="{{ url_for('coordenador.alunos') }}">
+      <strong>{{ total_alunos }}</strong><span>aluno(s) activo(s)</span>
+    </a>
+    <a class="numero {{ 'alerta' if sem_turma }}" href="{{ url_for('coordenador.alunos', turma='sem') }}">
+      <strong>{{ sem_turma }}</strong><span>sem turma</span>
+    </a>
+  </div>
+  <p class="acoes">
+    <a class="botao" href="{{ url_for('coordenador.novo_aluno') }}">Registar aluno</a>
+    <a class="botao secundario" href="{{ url_for('coordenador.turmas') }}">Gerir turmas</a>
+  </p>
 </section>
 {% endblock %}

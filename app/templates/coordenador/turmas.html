@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block titulo %}Turmas · Caderneta Digital{% endblock %}
+{% block conteudo %}
+<section class="cartao">
+  <h1>Turmas</h1>
+  {% if turmas %}
+  <div class="tabela-scroll">
+  <table>
+    <thead><tr><th>Turma</th><th>Ano lectivo</th><th>Turno</th><th>Alunos</th><th>Estado</th><th></th></tr></thead>
+    <tbody>
+    {% for t in turmas %}
+      <tr>
+        <td><a href="{{ url_for('coordenador.turma_detalhe', turma_id=t.id) }}">{{ t.nome }}</a></td>
+        <td>{{ t.ano_letivo }}</td>
+        <td>{{ t.turno_nome }}</td>
+        <td>{{ t.total_alunos_ativos }}</td>
+        <td><span class="selo {{ 'ok' if t.ativa else 'off' }}">{{ 'Activa' if t.ativa else 'Desactivada' }}</span></td>
+        <td><div class="acoes-linha">
+          <a class="botao secundario" href="{{ url_for('coordenador.turma_detalhe', turma_id=t.id) }}">Abrir</a>
+          <form method="post" action="{{ url_for('coordenador.alternar_turma', turma_id=t.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="secundario">{{ 'Desactivar' if t.ativa else 'Activar' }}</button>
+          </form>
+        </div></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <p class="vazio">Ainda não há turmas. Cria a primeira abaixo.</p>
+  {% endif %}
+</section>
+
+<section class="cartao">
+  <h2>Nova turma</h2>
+  <form method="post" action="{{ url_for('coordenador.nova_turma') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Nome da turma <input type="text" name="nome" placeholder="10.ª A" required></label>
+    <label>Ano lectivo <input type="text" name="ano_letivo" placeholder="2026/2027" pattern="\d{4}/\d{4}" required></label>
+    <label>Turno
+      <select name="turno" required>
+        {% for chave, nome in turnos.items() %}<option value="{{ chave }}">{{ nome }}</option>{% endfor %}
+      </select>
+    </label>
+    <button type="submit">Criar turma</button>
+  </form>
+</section>
+{% endblock %}

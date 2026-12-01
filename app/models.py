@@ -11,6 +11,12 @@ PERFIS = {
     COORDENADOR: "Coordenador de turno",
 }
 
+TURNOS = {
+    "manha": "Manhã",
+    "tarde": "Tarde",
+    "noite": "Noite",
+}
+
 
 class User(UserMixin, db.Model):
     __tablename__ = "users"
@@ -35,6 +41,42 @@ class User(UserMixin, db.Model):
     @property
     def is_active(self):  # Flask-Login: contas desactivadas não entram
         return self.ativo
+
+
+class Turma(db.Model):
+    __tablename__ = "turmas"
+    __table_args__ = (db.UniqueConstraint("nome", "ano_letivo", name="uq_turma_nome_ano"),)
+
+    id = db.Column(db.Integer, primary_key=True)
+    nome = db.Column(db.String(50), nullable=False)  # ex.: "10.ª A"
+    ano_letivo = db.Column(db.String(9), nullable=False)  # ex.: "2026/2027"
+    turno = db.Column(db.String(10), nullable=False)
+    ativa = db.Column(db.Boolean, nullable=False, default=True)
+
+    alunos = db.relationship("Aluno", back_populates="turma", order_by="Aluno.nome")
+
+    @property
+    def turno_nome(self):
+        return TURNOS.get(self.turno, self.turno)
+
+    @property
+    def total_alunos_ativos(self):
+        return sum(1 for a in self.alunos if a.ativo)
+
+
+class Aluno(db.Model):
+    __tablename__ = "alunos"
+
+    id = db.Column(db.Integer, primary_key=True)
+    numero = db.Column(db.String(30), unique=True, nullable=False, index=True)  # nº de processo
+    nome = db.Column(db.String(120), nullable=False)
+    data_nascimento = db.Column(db.Date, nullable=True)
+    encarregado_nome = db.Column(db.String(120), nullable=True)
+    encarregado_contacto = db.Column(db.String(40), nullable=True)
+    turma_id = db.Column(db.Integer, db.ForeignKey("turmas.id"), nullable=True, index=True)
+    ativo = db.Column(db.Boolean, nullable=False, default=True)
+
+    turma = db.relationship("Turma", back_populates="alunos")
 
 
 @login_manager.user_loader
