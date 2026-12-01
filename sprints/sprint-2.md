@@ -1,63 +1,178 @@
-SPRINT 2 – CADERNETA DIGITAL DO COORDENADOR DE TURNO
+# Sprint 2 — Caderneta Digital
 
-Período: 28 de Novembro a 1 de Dezembro de 2026 (Semanas simuladas 3 e 4)
+**Período:** 28 de novembro a 1 de dezembro de 2026  
+**Objectivo:** Ter a aplicação a arrancar no computador, com entrada por palavra-passe e perfis, gestão de turmas e registo e consulta de alunos.
 
-Nota de transparência: o planeamento desta sprint estava previsto para 28 de Novembro e foi registado em 29 de Novembro, através do pull request. A partir daqui, cada evento é registado no próprio dia, através de um pull request.
+## 1. Decisão tecnológica e ambiente de desenvolvimento
 
-1. OBJECTIVO DA SPRINT 
+Após conversarmos e analisarmos as opções disponíveis, decidimos em conjunto utilizar as seguintes tecnologias para o desenvolvimento da Caderneta Digital:
 
-Ter a aplicação a arrancar localmente com autenticação por palavra-passe e acesso por perfil, a gestão de turmas e o registo e consulta de alunos, para que a Sprint 3 possa começar a registar ocorrências.
+- **Linguagem de programação:** Python.
+- **Framework:** Flask 3.
+- **Base de dados:** SQLite.
+- **ORM:** Flask-SQLAlchemy (SQLAlchemy).
+- **Autenticação e gestão de sessões:** Flask-Login.
+- **Protecção de formulários:** Flask-WTF.
+- **Frontend:** HTML, CSS e JavaScript.
+- **Motor de templates:** Jinja2.
+- **Testes automatizados:** Pytest.
 
-2. PLANEAMENTO DA SPRINT 
+### Justificação da escolha
 
-Data do planeamento: 29 de Novembro de 2026
+Escolhemos estas tecnologias por serem adequadas ao desenvolvimento da aplicação, relativamente simples de utilizar e compatíveis com os conhecimentos e recursos disponíveis para ambas as integrantes da equipa.
 
-Issues escolhidas
-Issue	Título	Responsável	Etiqueta
-#1	Autenticação e gestão de permissões	[Elisa Amaro]	produto-minimo
-#2	Gestão de turmas	[Diamonica da Silva]	produto-minimo
-#3	Registo e consulta de alunos	[Diamonica da Silva e Elisa Amaro]	produto-minimo
+O SQLite permite armazenar os dados localmente, enquanto o Flask e o SQLAlchemy facilitam o desenvolvimento da aplicação e a comunicação com a base de dados.
 
-As issues #4 (Registo de ocorrências escolares) e #5 (Associação de vários alunos a uma ocorrência) ficam para a Sprint 3, porque dependem dos alunos e das turmas.
+### Ambiente de desenvolvimento
 
-Decisões de planeamento
-Tecnologia: [1. Python + Flask: Utilizados para desenvolver o servidor web e as páginas da aplicação. Foram escolhidos por serem leves, exigirem pouco código e serem fáceis de explicar durante a defesa. A Vercel também oferece suporte.
+As duas integrantes conseguiram executar a aplicação nos respectivos computadores, confirmando que o ambiente de desenvolvimento está preparado para dar continuidade à Sprint 2.
 
-2. SQLite: Utilizado para guardar os dados. Funciona através de um ficheiro local, sem necessidade de instalar ou configurar um servidor de base de dados. Assim, ambas conseguem executar o projecto apenas com Python.
+**Decisão:** ambas concordamos em manter esta stack tecnológica durante o desenvolvimento do projecto.
 
-3. Flask-SQLAlchemy: Utilizado para estabelecer a comunicação entre a aplicação e a base de dados. Permite trabalhar com SQLite e PostgreSQL sem precisar alterar o código principal. Na Sprint 5, será necessário alterar apenas a variável DATABASE_URL para configurar a base de dados na Vercel.
+## 2. Issues da Sprint e ordem de execução
 
-4. Flask-Login: Utilizado para gerir as sessões dos utilizadores, permitindo entrar, sair e manter a identificação de quem está autenticado. Também impede o acesso de contas desactivadas.
+A ordem definida para a implementação é:
 
-5. Flask-WTF (CSRF): Utilizado para proteger os formulários contra pedidos não autorizados enviados por sites externos em nome do utilizador.
+1. **Issue #1 — Autenticação e gestão de permissões.**
+2. **Issue #2 — Gestão de turmas.**
+3. **Issue #3 — Registo e consulta de alunos.**
 
-6. Werkzeug: Utilizado para proteger as palavras-passe, guardando apenas o seu hash, em vez do texto original.
+A ordem é importante porque o registo dos alunos depende da existência de turmas.
 
-7. pytest: Utilizado para realizar testes automáticos e verificar o funcionamento da aplicação. O ficheiro tests/test_auth.py contém 16 testes.]
+## 3. Divisão do trabalho
 
-Divisão do trabalho: [Elisa Aamaro issue1 e parte da issue3, Diamonica da Silva issue2 e parte da issue3]
-Ordem: primeiro a #1 (utilizadores e perfis), depois a #2 (turmas) e por fim a #3 (alunos, que precisam de uma turma).
-Risco: são três issues numa sprint de 4 dias, e o planeamento foi feito no 2.º dia. Se a #3 não couber, volta à lista do produto e passa para a Sprint 3, sem ser dada como pronta.
-Definição de Pronto (resumo)
+Divisão proposta pela equipa:
 
-3. REGISTOS DIÁRIOS 
+- **Diamonica:** Issue #2 e, em seguida, Issue #3.
+- **Elisa:** Issue #1 e, em seguida, apoio à Issue #3.
 
-Formato: o que fiz, o que vou fazer e que impedimentos tenho, por membro.
+Cada integrante deve também rever o pull request da colega. A contribuição e as revisões efectivamente realizadas serão registadas na secção 9, com os respectivos links.
 
-DIA 28 DE NOVEMBRO DE 2026
+## 4. Fluxo de trabalho por issue
 
- «Não houve reunião diária registada neste dia.»]
+Para cada issue, a equipa seguirá este processo:
 
-DIA 29 DE NOVEMBRO DE 2026
-Membro	O que fiz	O que vou fazer	Impedimentos
-Diamonica Carolina da Silva	[PREENCHER]	[PREENCHER]	[PREENCHER ou «nenhum»]
-Elisa Amaro Luqueni	[fiz complentamente o requesito da issue1]	[]	[o maior impedimento foi entender as linguagens escolhidas]
-DIA 30 DE NOVEMBRO DE 2026
-Membro	O que fiz	O que vou fazer	Impedimentos
-Diamonica Carolina da Silva			
-Elisa Amaro Luqueni			
-DIA 1 DE DEZEMBRO DE 2026
-Membro	O que fiz	O que vou fazer	Impedimentos
-Diamonica Carolina da Silva			
-Elisa Amaro Luqueni		(pretendia fazer o commit na issue3, mas estou dependente da issue2 que ainda não foi terminada, então estou trabalhando fora do github, mas acredito que esse requisito terá que passar para sprint3)
+1. Mover o cartão para **Em curso** no quadro.
+2. Criar um ramo específico para a issue, por exemplo `feat/login`, `feat/turmas` ou `feat/alunos`.
+3. Fazer commits com mensagens claras.
+4. Enviar o ramo para o GitHub (`git push -u origin nome-do-ramo`).
+5. Abrir um pull request e incluir `Closes #n` na descrição, substituindo `n` pelo número da issue.
+6. Solicitar a revisão da colega e mover o cartão para **Em revisão**.
+7. A colega analisa os ficheiros alterados e regista a decisão: **Approve**, **Comment** ou **Request changes**.
+8. Fazer o merge apenas depois da aprovação.
+9. Actualizar o cartão para **Concluído** depois do merge.
+
+## 5. Critérios para considerar uma issue concluída
+
+Uma issue só será considerada concluída quando:
+
+- Cumprir os critérios de aceitação definidos na issue;
+- O pull request tiver sido revisto e aprovado pela colega;
+- A funcionalidade funcionar no computador, seguindo as instruções do README;
+- A interface tiver sido testada no computador e no telemóvel;
+- Forem utilizados apenas dados fictícios.
+
+## 6. Reuniões diárias
+
+Registar uma entrada por pessoa em cada dia de trabalho, com três pontos: o que fez, o que vai fazer e os impedimentos. Cada registo deve ser submetido através de um pull request no próprio dia.
+
+**Nota:** preencher apenas com actividades e impedimentos que realmente aconteceram. Não inventar reuniões, tarefas ou resultados.
+
+### 29 de novembro de 2026
+
+**Diamonica**
+- O que fiz:
+- O que vou fazer:
+- Impedimentos:
+
+**Elisa**
+- O que fiz:
+- O que vou fazer:
+- Impedimentos:
+
+### 30 de novembro de 2026
+
+**Diamonica**
+- O que fiz:
+- O que vou fazer:
+- Impedimentos:
+
+**Elisa**
+- O que fiz:
+- O que vou fazer:
+- Impedimentos:
+
+### 1 de dezembro de 2026
+
+**Diamonica**
+- O que fiz:
+- O que vou fazer:
+- Impedimentos:
+
+**Elisa**
+- O que fiz:
+- O que vou fazer:
+- Impedimentos:
+
+## 7. Revisão da Sprint e retorno do Product Owner
+
+No último dia, a equipa deve enviar ao coordenador, por WhatsApp, imagens ou um vídeo de 1 a 2 minutos a demonstrar as funcionalidades que estiverem efectivamente a funcionar.
+
+- **Material enviado:** A preencher.
+- **Data do envio:** A preencher.
+- **Retorno recebido:** A preencher.
+- **Alterações ou observações a considerar:** A preencher.
+
+Se não houver resposta do coordenador, registar que o Product Owner o representou, conforme definido no guia da Sprint.
+
+## 8. Retrospectiva
+
+Preencher no encerramento da Sprint, com base no que realmente aconteceu.
+
+### O que correu bem
+
+- A preencher.
+
+### O que precisamos de melhorar
+
+- A preencher.
+
+### O que vamos mudar na Sprint 3
+
+- A preencher.
+
+## 9. Contribuições e revisões
+
+Registar os links dos pull requests efectivamente criados e das revisões feitas.
+
+| Integrante 
+
+ Diamonica 
+ Elisa 
+
+## 10. Medidas de fluxo
+
+Preencher com dados reais do quadro e do histórico dos pull requests.
+
+- **Trabalho em curso (WIP) máximo observado:** A preencher.
+- **Débito (número de issues concluídas):** A preencher.
+- **Idade do item mais antigo em curso:** A preencher.
+- **Tempo de ciclo das issues concluídas:** A preencher.
+
+## 11. Encerramento e release
+
+Depois do merge final:
+
+1. Confirmar que o código integrado na branch `main` está funcional.
+2. Criar a etiqueta `sprint-2`.
+3. Em **Releases**, seleccionar **Create a new release**.
+4. Definir a tag como `sprint-2` e o target como `main`.
+
+- **Link da release:** A preencher após a criação.
+
+## 12. Utilização de Inteligência Artificial
+
+Se forem utilizadas ferramentas de IA durante o desenvolvimento ou a documentação, registar onde foram utilizadas e confirmar as respostas antes de as aplicar.
+
+
 
