@@ -1,3 +1,5 @@
+from datetime import date
+
 from flask_login import UserMixin
 from werkzeug.security import check_password_hash, generate_password_hash
 
@@ -77,6 +79,14 @@ class Aluno(db.Model):
     ativo = db.Column(db.Boolean, nullable=False, default=True)
 
     turma = db.relationship("Turma", back_populates="alunos")
+
+    @property
+    def idade(self):
+        if not self.data_nascimento:
+            return None
+        hoje = date.today()
+        n = self.data_nascimento
+        return hoje.year - n.year - ((hoje.month, hoje.day) < (n.month, n.day))
 
 
 @login_manager.user_loader

@@ -301,3 +301,95 @@ def test_pagina_inicial_mostra_totais(coord):
     assert "turma(s) activa(s)" in texto
     assert "<strong>2</strong><span>aluno(s) activo(s)</span>" in texto
     assert "<strong>1</strong><span>sem turma</span>" in texto
+
+
+# ------------------------------------------------------------ Consulta do aluno
+
+def test_consultar_aluno_mostra_todos_os_dados(coord):
+    t = _turma(nome="10.ª B", turno="tarde")
+    a = Aluno(numero="2026009", nome="Bruno Costa", data_nascimento=date(2010, 5, 17),
+              encarregado_nome="Rui Costa", encarregado_contacto="923111222", turma_id=t.id)
+    db.session.add(a)
+    db.session.commit()
+    html = coord.get(f"/coordenador/alunos/{a.id}").get_data(as_text=True)
+    for texto in ("Bruno Costa", "2026009", "17/05/2010", "10.ª B", "2026/2027",
+                  "Tarde", "Rui Costa", "923111222"):
+        assert texto in html
+
+
+def test_consultar_aluno_sem_turma_nem_data(coord):
+    a = _aluno("5", "Sem Dados")
+    html = coord.get(f"/coordenador/alunos/{a.id}").get_data(as_text=True)
+    assert "Sem turma" in html
+
+
+def test_consultar_aluno_inexistente_da_404(coord):
+    assert coord.get("/coordenador/alunos/999").status_code == 404
+
+
+def test_consultar_aluno_exige_sessao(client):
+    a = _aluno("6")
+    r = client.get(f"/coordenador/alunos/{a.id}")
+    assert r.status_code == 302 and "/login" in r.headers["Location"]
+
+
+def test_lista_de_alunos_tem_ligacao_para_a_ficha(coord):
+    a = _aluno("7", "Carla Dias")
+    html = coord.get("/coordenador/alunos").get_data(as_text=True)
+    assert f"/coordenador/alunos/{a.id}" in html
+
+
+def test_idade_calculada_a_partir_da_data_de_nascimento(app):
+    hoje = date.today()
+    a = Aluno(numero="1", nome="X", data_nascimento=date(hoje.year - 12, hoje.month, hoje.day))
+    assert a.idade == 12
+    assert Aluno(numero="2", nome="Y").idade is None
+
+
+def test_aluno_com_html_no_nome_nao_executa_na_ficha(coord):
+    a = _aluno("8", "<script>alert(1)</script>")
+    html = coord.get(f"/coordenador/alunos/{a.id}").get_data(as_text=True)
+    assert "<script>alert(1)</script>" not in html
+
+
+# ------------------------------------------------------------ Duplicados (nome + data)
+
+def _registar(coord, numero, nome, nasc):
+    return coord.post("/coordenador/alunos/novo", data={
+        "numero": numero, "nome": nome, "data_nascimento": nasc})
+
+
+def test_mesmo_nome_e_data_de_nascimento_com_outro_numero_e_recusado(coord):
+    _registar(coord, "1", "Ana Silva", "2010-05-17")
+    r = _registar(coord, "2", "  ana silva ", "2010-05-17")
+    assert _contar(Aluno) == 1
+    assert "duplicado" in r.get_data(as_text=True)
+
+
+def test_mesmo_nome_com_data_diferente_e_aceite(coord):
+    _registar(coord, "1", "Ana Silva", "2010-05-17")
+    _registar(coord, "2", "Ana Silva", "2011-01-02")
+    assert _contar(Aluno) == 2
+
+
+def test_mesmo_nome_sem_data_de_nascimento_e_aceite(coord):
+    _registar(coord, "1", "Ana Silva", "2010-05-17")
+    _registar(coord, "2", "Ana Silva", "")
+    assert _contar(Aluno) == 2
+
+
+def test_editar_aluno_para_ficar_igual_a_outro_e_recusado(coord):
+    _registar(coord, "1", "Ana Silva", "2010-05-17")
+    b = _aluno("2", "Bia Lopes")
+    coord.post(f"/coordenador/alunos/{b.id}/editar", data={
+        "numero": "2", "nome": "Ana Silva", "data_nascimento": "2010-05-17"})
+    assert db.session.get(Aluno, b.id).nome == "Bia Lopes"
+
+
+def test_editar_aluno_sem_mudar_nome_e_data_continua_a_funcionar(coord):
+    _registar(coord, "1", "Ana Silva", "2010-05-17")
+    a = db.session.execute(db.select(Aluno)).scalar_one()
+    coord.post(f"/coordenador/alunos/{a.id}/editar", data={
+        "numero": "1", "nome": "Ana Silva", "data_nascimento": "2010-05-17",
+        "encarregado_nome": "Rui"})
+    assert db.session.get(Aluno, a.id).encarregado_nome == "Rui"

@@ -158,6 +158,17 @@ def _ler_aluno(form, aluno_id=None):
     if repetido and repetido.id != aluno_id:
         return None, "Já existe um aluno com esse número de processo."
 
+    if nascimento:
+        homonimo = db.session.execute(
+            db.select(Aluno).where(
+                db.func.lower(Aluno.nome) == nome.lower(),
+                Aluno.data_nascimento == nascimento,
+            )
+        ).scalars().first()
+        if homonimo and homonimo.id != aluno_id:
+            return None, (f"Já existe um aluno com o mesmo nome e data de nascimento "
+                          f"(nº {homonimo.numero}). Confirma se não é um registo duplicado.")
+
     return {
         "numero": numero,
         "nome": nome,
@@ -214,6 +225,13 @@ def novo_aluno():
         "coordenador/aluno_form.html", aluno=None, form=request.form,
         turmas=_turmas_disponiveis(),
     )
+
+
+@bp.route("/alunos/<int:aluno_id>")
+@perfil_required(COORDENADOR, ADMIN)
+def aluno_detalhe(aluno_id):
+    aluno = db.get_or_404(Aluno, aluno_id)
+    return render_template("coordenador/aluno_detalhe.html", aluno=aluno)
 
 
 @bp.route("/alunos/<int:aluno_id>/editar", methods=["GET", "POST"])
