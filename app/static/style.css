@@ -46,3 +46,8 @@ a { color:var(--marca); }
 .vazio, .contagem { color:#5b6470; }
 small { color:#5b6470; }
 @media (max-width:640px) { .filtros { grid-template-columns:1fr; } }
+
+.ficha { display:grid; grid-template-columns:minmax(140px, 220px) 1fr; gap:.6rem 1.25rem; margin:1.25rem 0 0; }
+.ficha dt { color:#5b6470; font-size:.9rem; }
+.ficha dd { margin:0; }
+@media (max-width:640px) { .ficha { grid-template-columns:1fr; gap:.1rem; } .ficha dd { margin-bottom:.75rem; } }

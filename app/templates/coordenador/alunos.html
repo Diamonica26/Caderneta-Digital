@@ -34,7 +34,7 @@
     {% for a in alunos %}
       <tr class="{{ '' if a.ativo else 'esbatido' }}">
         <td>{{ a.numero }}</td>
-        <td>{{ a.nome }}</td>
+        <td><a href="{{ url_for('coordenador.aluno_detalhe', aluno_id=a.id) }}">{{ a.nome }}</a></td>
         <td>{% if a.turma %}<a href="{{ url_for('coordenador.turma_detalhe', turma_id=a.turma.id) }}">{{ a.turma.nome }}</a>{% else %}<span class="selo alerta">Sem turma</span>{% endif %}</td>
         <td>{{ a.encarregado_nome or '—' }}{% if a.encarregado_contacto %}<br><small>{{ a.encarregado_contacto }}</small>{% endif %}</td>
         <td><span class="selo {{ 'ok' if a.ativo else 'off' }}">{{ 'Activo' if a.ativo else 'Desactivado' }}</span></td>
