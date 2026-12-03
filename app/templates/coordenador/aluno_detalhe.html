@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block titulo %}{{ aluno.nome }} · Caderneta Digital{% endblock %}
+{% block conteudo %}
+<p><a href="{{ url_for('coordenador.alunos') }}">← Todos os alunos</a></p>
+
+<section class="cartao">
+  <div class="cabecalho-cartao">
+    <h1>{{ aluno.nome }}
+      <span class="selo {{ 'ok' if aluno.ativo else 'off' }}">{{ 'Activo' if aluno.ativo else 'Desactivado' }}</span>
+    </h1>
+    <div class="acoes-linha">
+      <a class="botao" href="{{ url_for('coordenador.editar_aluno', aluno_id=aluno.id) }}">Editar</a>
+      <form method="post" action="{{ url_for('coordenador.alternar_aluno', aluno_id=aluno.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="secundario">{{ 'Desactivar' if aluno.ativo else 'Activar' }}</button>
+      </form>
+    </div>
+  </div>
+
+  <dl class="ficha">
+    <dt>Número de processo</dt>
+    <dd>{{ aluno.numero }}</dd>
+
+    <dt>Data de nascimento</dt>
+    <dd>{% if aluno.data_nascimento %}{{ aluno.data_nascimento.strftime('%d/%m/%Y') }} ({{ aluno.idade }} anos){% else %}—{% endif %}</dd>
+
+    <dt>Turma</dt>
+    <dd>
+      {% if aluno.turma %}
+        <a href="{{ url_for('coordenador.turma_detalhe', turma_id=aluno.turma.id) }}">{{ aluno.turma.nome }}</a>
+        · {{ aluno.turma.ano_letivo }} · {{ aluno.turma.turno_nome }}
+        {% if not aluno.turma.ativa %}<span class="selo off">Turma desactivada</span>{% endif %}
+      {% else %}
+        <span class="selo alerta">Sem turma</span>
+      {% endif %}
+    </dd>
+
+    <dt>Encarregado de educação</dt>
+    <dd>{{ aluno.encarregado_nome or '—' }}</dd>
+
+    <dt>Contacto do encarregado</dt>
+    <dd>{{ aluno.encarregado_contacto or '—' }}</dd>
+  </dl>
+</section>
+{% endblock %}

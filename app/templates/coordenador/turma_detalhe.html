@@ -20,7 +20,7 @@
     {% for a in turma.alunos %}
       <tr class="{{ '' if a.ativo else 'esbatido' }}">
         <td>{{ a.numero }}</td>
-        <td>{{ a.nome }}</td>
+        <td><a href="{{ url_for('coordenador.aluno_detalhe', aluno_id=a.id) }}">{{ a.nome }}</a></td>
         <td>{{ a.encarregado_nome or '—' }}</td>
         <td><span class="selo {{ 'ok' if a.ativo else 'off' }}">{{ 'Activo' if a.ativo else 'Desactivado' }}</span></td>
         <td><div class="acoes-linha"><a class="botao secundario" href="{{ url_for('coordenador.editar_aluno', aluno_id=a.id) }}">Editar</a></div></td>

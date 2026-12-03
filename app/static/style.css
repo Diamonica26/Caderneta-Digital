@@ -46,3 +46,15 @@ a { color:var(--marca); }
 .vazio, .contagem { color:#5b6470; }
 small { color:#5b6470; }
 @media (max-width:640px) { .filtros { grid-template-columns:1fr; } }
+
+.ficha { display:grid; grid-template-columns:minmax(140px, 220px) 1fr; gap:.6rem 1.25rem; margin:1.25rem 0 0; }
+.ficha dt { color:#5b6470; font-size:.9rem; }
+.ficha dd { margin:0; }
+@media (max-width:640px) { .ficha { grid-template-columns:1fr; gap:.1rem; } .ficha dd { margin-bottom:.75rem; } }
+
+textarea { display:block; width:100%; margin-top:.3rem; padding:.55rem; border:1px solid var(--borda); border-radius:6px; font:inherit; resize:vertical; }
+select[multiple] { min-height:9rem; }
+.ajuda { display:block; margin-top:.25rem; color:#5b6470; font-size:.85rem; }
+.texto-longo { white-space:pre-wrap; margin:0; }
+.filtros.ocorrencias { grid-template-columns:2fr 1fr 1fr auto; }
+@media (max-width:640px) { .filtros.ocorrencias { grid-template-columns:1fr; } }

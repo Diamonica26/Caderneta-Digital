@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block titulo %}Ocorrências · Caderneta Digital{% endblock %}
+{% block conteudo %}
+<section class="cartao">
+  <div class="cabecalho-cartao">
+    <h1>Ocorrências</h1>
+    <a class="botao" href="{{ url_for('ocorrencias.nova') }}">Registar ocorrência</a>
+  </div>
+
+  <form method="get" class="filtros ocorrencias">
+    <label>Aluno <input type="search" name="q" value="{{ q }}" placeholder="Nome ou nº de processo"></label>
+    <label>De <input type="date" name="de" value="{{ de }}"></label>
+    <label>Até <input type="date" name="ate" value="{{ ate }}"></label>
+    <button type="submit">Filtrar</button>
+  </form>
+
+  {% if ocorrencias %}
+  <div class="tabela-scroll">
+  <table>
+    <thead><tr><th>Data</th><th>Intervenientes</th><th>Descrição</th><th>Registada por</th><th></th></tr></thead>
+    <tbody>
+    {% for oc in ocorrencias %}
+      <tr>
+        <td>{{ oc.data_ocorrencia.strftime('%d/%m/%Y') }}</td>
+        <td>{% for a in oc.intervenientes %}{{ a.nome }}{{ ', ' if not loop.last }}{% endfor %}</td>
+        <td>{{ oc.descricao|truncate(110) }}</td>
+        <td>{{ oc.registado_por.nome }}</td>
+        <td><a class="botao secundario" href="{{ url_for('ocorrencias.detalhe', ocorrencia_id=oc.id) }}">Ver</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="contagem">{{ ocorrencias|length }} ocorrência(s)</p>
+  {% else %}
+  <p class="vazio">Nenhuma ocorrência encontrada.</p>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block titulo %}Ocorrência de {{ oc.data_ocorrencia.strftime('%d/%m/%Y') }} · Caderneta Digital{% endblock %}
+{% block conteudo %}
+<p><a href="{{ url_for('ocorrencias.lista') }}">← Todas as ocorrências</a></p>
+<section class="cartao">
+  <h1>Ocorrência de {{ oc.data_ocorrencia.strftime('%d/%m/%Y') }}</h1>
+
+  <dl class="ficha">
+    <dt>Descrição</dt>
+    <dd><p class="texto-longo">{{ oc.descricao }}</p></dd>
+
+    <dt>Intervenientes</dt>
+    <dd>
+      {% for a in oc.intervenientes %}
+        <a href="{{ url_for('coordenador.aluno_detalhe', aluno_id=a.id) }}">{{ a.nome }}</a>
+        <small>(nº {{ a.numero }}{% if a.turma %}, {{ a.turma.nome }}{% endif %})</small>{{ '' if loop.last else ' · ' }}
+      {% endfor %}
+    </dd>
+
+    <dt>Testemunhas</dt>
+    <dd>
+      {% for a in oc.testemunhas %}
+        <a href="{{ url_for('coordenador.aluno_detalhe', aluno_id=a.id) }}">{{ a.nome }}</a>
+        <small>(nº {{ a.numero }}{% if a.turma %}, {{ a.turma.nome }}{% endif %})</small>{{ '' if loop.last else ' · ' }}
+      {% endfor %}
+      {% if oc.outras_testemunhas %}{{ ' · ' if oc.testemunhas }}{{ oc.outras_testemunhas }}{% endif %}
+      {% if not oc.testemunhas and not oc.outras_testemunhas %}—{% endif %}
+    </dd>
+
+    <dt>Registada por</dt>
+    <dd>{{ oc.registado_por.nome }} · {{ oc.criado_em.strftime('%d/%m/%Y às %H:%M') }}</dd>
+  </dl>
+</section>
+{% endblock %}

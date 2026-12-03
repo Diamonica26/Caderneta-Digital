@@ -1,3 +1,5 @@
+from datetime import date, datetime
+
 from flask_login import UserMixin
 from werkzeug.security import check_password_hash, generate_password_hash
 
@@ -77,6 +79,67 @@ class Aluno(db.Model):
     ativo = db.Column(db.Boolean, nullable=False, default=True)
 
     turma = db.relationship("Turma", back_populates="alunos")
+
+    @property
+    def idade(self):
+        if not self.data_nascimento:
+            return None
+        hoje = date.today()
+        n = self.data_nascimento
+        return hoje.year - n.year - ((hoje.month, hoje.day) < (n.month, n.day))
+
+
+PAPEIS = {
+    "interveniente": "Interveniente",
+    "testemunha": "Testemunha",
+}
+
+
+class Ocorrencia(db.Model):
+    __tablename__ = "ocorrencias"
+
+    id = db.Column(db.Integer, primary_key=True)
+    data_ocorrencia = db.Column(db.Date, nullable=False, index=True)
+    descricao = db.Column(db.Text, nullable=False)
+    # Testemunhas que não são alunos (professores, funcionários...), em texto livre
+    outras_testemunhas = db.Column(db.String(300), nullable=True)
+    registado_por_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
+    criado_em = db.Column(db.DateTime, nullable=False, default=datetime.now)
+
+    registado_por = db.relationship("User")
+    participantes = db.relationship(
+        "OcorrenciaAluno", back_populates="ocorrencia", cascade="all, delete-orphan"
+    )
+
+    def _alunos(self, papel):
+        return sorted(
+            (p.aluno for p in self.participantes if p.papel == papel), key=lambda a: a.nome
+        )
+
+    @property
+    def intervenientes(self):
+        return self._alunos("interveniente")
+
+    @property
+    def testemunhas(self):
+        return self._alunos("testemunha")
+
+
+class OcorrenciaAluno(db.Model):
+    """Liga um aluno a uma ocorrência, como interveniente ou como testemunha."""
+
+    __tablename__ = "ocorrencia_alunos"
+    __table_args__ = (
+        db.UniqueConstraint("ocorrencia_id", "aluno_id", name="uq_ocorrencia_aluno"),
+    )
+
+    id = db.Column(db.Integer, primary_key=True)
+    ocorrencia_id = db.Column(db.Integer, db.ForeignKey("ocorrencias.id"), nullable=False, index=True)
+    aluno_id = db.Column(db.Integer, db.ForeignKey("alunos.id"), nullable=False, index=True)
+    papel = db.Column(db.String(15), nullable=False)
+
+    ocorrencia = db.relationship("Ocorrencia", back_populates="participantes")
+    aluno = db.relationship("Aluno")
 
 
 @login_manager.user_loader
