@@ -18,11 +18,12 @@ def create_app(config_object=Config):
     login_manager.login_message = "Inicia sessão para aceder a esta página."
     login_manager.login_message_category = "erro"
 
-    from . import admin, auth, coordenador
+    from . import admin, auth, coordenador, ocorrencias
 
     app.register_blueprint(auth.bp)
     app.register_blueprint(admin.bp)
     app.register_blueprint(coordenador.bp)
+    app.register_blueprint(ocorrencias.bp)
 
     @app.errorhandler(403)
     def proibido(_e):
