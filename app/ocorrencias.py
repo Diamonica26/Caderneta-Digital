@@ -131,11 +131,15 @@ def nova():
             flash("Ocorrência registada.", "ok")
             return redirect(url_for("ocorrencias.detalhe", ocorrencia_id=oc.id))
 
+    sel_int = set(request.form.getlist("intervenientes"))
+    if request.method == "GET" and request.args.get("aluno", "").isdigit():
+        sel_int.add(request.args["aluno"])     # vem da ficha do aluno
+
     return render_template(
         "ocorrencias/form.html",
         alunos=_alunos_ativos(),
         form=request.form,
-        sel_int=set(request.form.getlist("intervenientes")),
+        sel_int=sel_int,
         sel_test=set(request.form.getlist("testemunhas")),
         hoje=date.today().isoformat(),
         min_descricao=MIN_DESCRICAO,
