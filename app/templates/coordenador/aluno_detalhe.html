@@ -42,4 +42,36 @@
     <dd>{{ aluno.encarregado_contacto or '—' }}</dd>
   </dl>
 </section>
+
+<section class="cartao">
+  <div class="cabecalho-cartao">
+    <h2>Histórico de ocorrências ({{ historico|length }})</h2>
+    <a class="botao secundario" href="{{ url_for('ocorrencias.nova', aluno=aluno.id) }}">Registar ocorrência</a>
+  </div>
+
+  {% if historico %}
+  <div class="tabela-scroll">
+  <table>
+    <thead><tr><th>Data</th><th>Papel</th><th>Descrição</th><th>Também envolvidos</th><th></th></tr></thead>
+    <tbody>
+    {% for p in historico %}
+      {% set oc = p.ocorrencia %}
+      <tr>
+        <td>{{ oc.data_ocorrencia.strftime('%d/%m/%Y') }}</td>
+        <td>{{ papeis[p.papel] }}</td>
+        <td>{{ oc.descricao|truncate(90) }}</td>
+        <td>
+          {% set outros = (oc.intervenientes + oc.testemunhas)|rejectattr('id', 'equalto', aluno.id)|list %}
+          {% for o in outros %}{{ o.nome }}{{ ', ' if not loop.last }}{% else %}—{% endfor %}
+        </td>
+        <td><a class="botao secundario" href="{{ url_for('ocorrencias.detalhe', ocorrencia_id=oc.id) }}">Ver</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <p class="vazio">Este aluno não tem ocorrências registadas.</p>
+  {% endif %}
+</section>
 {% endblock %}
