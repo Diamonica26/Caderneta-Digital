@@ -44,10 +44,10 @@ Estado da issue duplicada no GitHub: fechada como duplicada da #5 a 6 de Dezembr
 
 ### 8 de Dezembro
 
-- Realizou-se: [PREENCHER]
-- O que foi feito: [PREENCHER]
-- O que vai ser feito: [PREENCHER]
-- Impedimentos: [PREENCHER]
+- Realizou-se: não houve reunião diaria
+- O que foi feito: Elisa Amaro verificou e reanalisou o enunciado para ver se o que está sendo feito vai de acordo
+- O que vai ser feito: 
+- Impedimentos: 
 
 ### 9 de Dezembro
 
