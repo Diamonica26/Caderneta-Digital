@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block titulo %}Nova ocorrência · Caderneta Digital{% endblock %}
+{% block conteudo %}
+<p><a href="{{ url_for('ocorrencias.lista') }}">← Todas as ocorrências</a></p>
+<section class="cartao estreito largo">
+  <h1>Registar ocorrência</h1>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <label>Data da ocorrência
+      <input type="date" name="data_ocorrencia" value="{{ form.get('data_ocorrencia', hoje) }}" max="{{ hoje }}" required>
+    </label>
+
+    <label>Descrição detalhada
+      <textarea name="descricao" rows="7" required minlength="{{ min_descricao }}" maxlength="5000"
+        placeholder="O que aconteceu, onde, quando e como.">{{ form.get('descricao', '') }}</textarea>
+      <span class="ajuda">Mínimo {{ min_descricao }} caracteres.</span>
+    </label>
+
+    <label>Alunos intervenientes
+      <select name="intervenientes" multiple required>
+        {% for a in alunos %}<option value="{{ a.id }}" {{ 'selected' if a.id|string in sel_int }}>{{ a.nome }} (nº {{ a.numero }}{% if a.turma %}, {{ a.turma.nome }}{% endif %})</option>{% endfor %}
+      </select>
+      <span class="ajuda">Mantém Ctrl (ou Cmd) premido para escolher vários.</span>
+    </label>
+
+    <label>Alunos testemunhas (opcional)
+      <select name="testemunhas" multiple>
+        {% for a in alunos %}<option value="{{ a.id }}" {{ 'selected' if a.id|string in sel_test }}>{{ a.nome }} (nº {{ a.numero }}{% if a.turma %}, {{ a.turma.nome }}{% endif %})</option>{% endfor %}
+      </select>
+    </label>
+
+    <label>Outras testemunhas (opcional)
+      <input type="text" name="outras_testemunhas" maxlength="300" value="{{ form.get('outras_testemunhas', '') }}"
+        placeholder="Professores ou funcionários que presenciaram">
+    </label>
+
+    <button type="submit">Registar ocorrência</button>
+  </form>
+</section>
+{% endblock %}

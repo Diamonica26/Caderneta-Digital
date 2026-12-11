@@ -34,7 +34,7 @@ a { color:var(--marca); }
 .numero.alerta strong { color:var(--erro); }
 .filtros { display:grid; grid-template-columns:2fr 1.5fr 1fr auto; gap:.75rem; align-items:end; margin:1rem 0; }
 .filtros label, .filtros button { margin-bottom:0; }
-.tabela-scroll { overflow-x:auto; }
+.tabela-scroll { overflow-x:auto; position:relative; }
 .acoes-linha { display:flex; gap:.4rem; flex-wrap:wrap; }
 .acoes-linha form { margin:0; }
 .acoes-linha .botao, .acoes-linha button { padding:.35rem .7rem; font-size:.9rem; }
@@ -46,3 +46,22 @@ a { color:var(--marca); }
 .vazio, .contagem { color:#5b6470; }
 small { color:#5b6470; }
 @media (max-width:640px) { .filtros { grid-template-columns:1fr; } }
+
+/* ---- Ocorrências, medidas e acessibilidade ---- */
+textarea { display:block; width:100%; margin-top:.3rem; padding:.55rem; border:1px solid var(--borda); border-radius:6px; font:inherit; }
+fieldset { border:1px solid var(--borda); border-radius:6px; margin:0 0 .9rem; padding:.75rem; }
+.lista-escolha { max-height:16rem; overflow-y:auto; }
+.escolha { display:flex; gap:.5rem; align-items:center; margin-bottom:.4rem; }
+.escolha input { width:auto; margin:0; }
+.texto-longo { white-space:pre-wrap; }
+.linha-form { display:flex; gap:.4rem; flex-wrap:wrap; align-items:center; }
+.linha-form select { width:auto; margin:0; }
+.pesquisa { grid-template-columns:1fr; }
+.cronologia { padding-left:1.2rem; }
+.cronologia li { margin-bottom:.6rem; }
+.so-leitor { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+.saltar { position:absolute; left:-999px; top:0; background:#fff; color:var(--marca); padding:.5rem 1rem; z-index:10; }
+.saltar:focus { left:0; }
+:focus-visible { outline:3px solid #ffbf47; outline-offset:2px; }
+.selo.alerta { background:#fff1d6; color:#7a4e00; }
+@media (max-width:640px) { th, td { padding:.4rem .3rem; } .topo nav { gap:.6rem; } }
