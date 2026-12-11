@@ -15,9 +15,15 @@
       <a href="{{ url_for('admin.index') }}">Administração</a>
       <a href="{{ url_for('admin.utilizadores') }}">Utilizadores</a>
       {% endif %}
+      {% if current_user.perfil == 'direcao' %}
+      <a href="{{ url_for('ocorrencias.historico_busca') }}">Histórico dos alunos</a>
+      {% else %}
       <a href="{{ url_for('coordenador.index') }}">Turno</a>
       <a href="{{ url_for('coordenador.turmas') }}">Turmas</a>
       <a href="{{ url_for('coordenador.alunos') }}">Alunos</a>
+      <a href="{{ url_for('ocorrencias.lista') }}">Ocorrências</a>
+      <a href="{{ url_for('ocorrencias.historico_busca') }}">Histórico</a>
+      {% endif %}
     </nav>
     <form method="post" action="{{ url_for('auth.logout') }}" class="sair">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -36,3 +42,4 @@
   </main>
 </body>
 </html>
+

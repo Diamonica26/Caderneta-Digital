@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block titulo %}Ocorrência de {{ oc.data_ocorrencia.strftime('%d/%m/%Y') }} · Caderneta Digital{% endblock %}
+{% block conteudo %}
+<p><a href="{{ url_for('ocorrencias.lista') }}">← Todas as ocorrências</a></p>
+<section class="cartao">
+  <h1>Ocorrência de {{ oc.data_ocorrencia.strftime('%d/%m/%Y') }}</h1>
+  <dl class="ficha">
+    <dt>Descrição</dt><dd><p class="texto-longo">{{ oc.descricao }}</p></dd>
+    <dt>Intervenientes</dt><dd>{% for a in oc.intervenientes %}<a href="{{ url_for('coordenador.aluno_detalhe', aluno_id=a.id) }}">{{ a.nome }}</a> <small>(nº {{ a.numero }}{% if a.turma %}, {{ a.turma.nome }}{% endif %})</small>{{ '' if loop.last else ' · ' }}{% endfor %}</dd>
+    <dt>Testemunhas</dt><dd>{% for a in oc.testemunhas %}<a href="{{ url_for('coordenador.aluno_detalhe', aluno_id=a.id) }}">{{ a.nome }}</a> <small>(nº {{ a.numero }}{% if a.turma %}, {{ a.turma.nome }}{% endif %})</small>{{ '' if loop.last else ' · ' }}{% endfor %}{% if oc.outras_testemunhas %}{{ ' · ' if oc.testemunhas }}{{ oc.outras_testemunhas }}{% endif %}{% if not oc.testemunhas and not oc.outras_testemunhas %}—{% endif %}</dd>
+    <dt>Registada por</dt><dd>{{ oc.registado_por.nome }} · {{ oc.criado_em.strftime('%d/%m/%Y às %H:%M') }}</dd>
+  </dl>
+</section>
+<section class="cartao">
+  <h2>Outros intervenientes e testemunhas</h2>
+  {% for p in oc.outros_participantes %}<div class="acoes-linha"><span>{{ p.nome }} · {{ p.tipo_pessoa|capitalize }} · {{ p.papel|capitalize }}</span>{% if current_user.perfil == 'coordenador' %}<form method="post" action="{{ url_for('ocorrencias.remover_interveniente', ocorrencia_id=oc.id, participante_id=p.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="secundario">Remover</button></form>{% endif %}</div>{% else %}<p>Sem testemunhas ou intervenientes adicionais.</p>{% endfor %}
+  {% if current_user.perfil == 'coordenador' %}<form method="post" action="{{ url_for('ocorrencias.criar_interveniente', ocorrencia_id=oc.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label>Nome<input name="nome" required maxlength="120"></label><label>Tipo<select name="tipo_pessoa"><option value="professor">Professor</option><option value="funcionario">Funcionário</option><option value="aluno">Aluno</option></select></label><label>Papel<select name="papel"><option value="interveniente">Interveniente</option><option value="testemunha">Testemunha</option></select></label><button>Acrescentar</button></form>{% endif %}
+</section>
+<section class="cartao">
+  <h2>Medidas aplicadas</h2>
+  {% for m in oc.medidas %}<div class="cartao"><strong>{{ m.aluno.nome }}</strong> · {{ m.tipo.replace('_',' ')|capitalize }} · {{ m.data_aplicacao.strftime('%d/%m/%Y') }}<p>{{ m.descricao }} · Estado: {{ m.estado.replace('_',' ') }}</p>{% if current_user.perfil == 'coordenador' %}<form method="post" action="{{ url_for('ocorrencias.atualizar_estado_medida', medida_id=m.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label>Estado<select name="estado">{% for v,n in {'pendente':'Pendente','cumprida':'Cumprida','nao_cumprida':'Não cumprida'}.items() %}<option value="{{ v }}" {{ 'selected' if m.estado == v }}>{{ n }}</option>{% endfor %}</select></label><button>Actualizar estado</button></form>{% endif %}</div>{% else %}<p>Sem medidas registadas.</p>{% endfor %}
+  {% if current_user.perfil == 'coordenador' %}<form method="post" action="{{ url_for('ocorrencias.criar_medida', ocorrencia_id=oc.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label>Aluno abrangido<select name="aluno_id" required>{% for a in oc.intervenientes + oc.testemunhas %}<option value="{{ a.id }}">{{ a.nome }} ({{ a.numero }})</option>{% endfor %}</select></label><label>Medida<select name="tipo"><option value="advertencia_oral">Advertência oral</option><option value="advertencia_escrita">Advertência escrita</option><option value="suspensao">Suspensão</option><option value="outra">Outra</option></select></label><label>Descrição<input name="descricao" required maxlength="1000"></label><label>Data de aplicação<input type="date" name="data_aplicacao" required></label><button>Registar medida</button></form>{% endif %}
+</section>
+{% endblock %}
