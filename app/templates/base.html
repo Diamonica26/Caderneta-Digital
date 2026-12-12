@@ -7,18 +7,30 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
+  <a class="saltar" href="#conteudo">Saltar para o conteúdo</a>
   <header class="topo">
     <a class="marca" href="{{ url_for('auth.index') }}">Caderneta Digital</a>
     {% if current_user.is_authenticated %}
-    <nav>
+    {% macro ligacao(destino, texto) -%}
+      <a href="{{ url_for(destino) }}" {% if request.endpoint == destino %}aria-current="page"{% endif %}>{{ texto }}</a>
+    {%- endmacro %}
+    <nav aria-label="Menu principal">
       {% if current_user.perfil == 'administrador' %}
-      <a href="{{ url_for('admin.index') }}">Administração</a>
-      <a href="{{ url_for('admin.utilizadores') }}">Utilizadores</a>
+      {{ ligacao('admin.index', 'Administração') }}
+      {{ ligacao('admin.utilizadores', 'Utilizadores') }}
       {% endif %}
-      <a href="{{ url_for('coordenador.index') }}">Turno</a>
-      <a href="{{ url_for('coordenador.turmas') }}">Turmas</a>
-      <a href="{{ url_for('coordenador.alunos') }}">Alunos</a>
-      <a href="{{ url_for('ocorrencias.lista') }}">Ocorrências</a>
+      {% if current_user.perfil != 'direcao' %}
+      {{ ligacao('coordenador.index', 'Turno') }}
+      {{ ligacao('coordenador.turmas', 'Turmas') }}
+      {{ ligacao('coordenador.alunos', 'Alunos') }}
+      {% endif %}
+      {% if current_user.perfil == 'coordenador' %}
+      {{ ligacao('ocorrencias.lista', 'Ocorrências') }}
+      {{ ligacao('ocorrencias.medidas_pendentes', 'Medidas pendentes') }}
+      {% endif %}
+      {% if current_user.perfil in ('coordenador', 'direcao') %}
+      {{ ligacao('ocorrencias.historico_busca', 'Histórico') }}
+      {% endif %}
     </nav>
     <form method="post" action="{{ url_for('auth.logout') }}" class="sair">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -27,10 +39,10 @@
     </form>
     {% endif %}
   </header>
-  <main>
+  <main id="conteudo" tabindex="-1">
     {% with mensagens = get_flashed_messages(with_categories=true) %}
       {% for categoria, texto in mensagens %}
-        <p class="aviso {{ categoria }}">{{ texto }}</p>
+        <p class="aviso {{ categoria }}" role="{{ 'alert' if categoria == 'erro' else 'status' }}">{{ texto }}</p>
       {% endfor %}
     {% endwith %}
     {% block conteudo %}{% endblock %}

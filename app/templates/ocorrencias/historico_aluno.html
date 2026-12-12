@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block titulo %}Histórico de {{ aluno.nome }} · Caderneta Digital{% endblock %}
+{% block conteudo %}
+<p><a href="{{ url_for('ocorrencias.historico_busca') }}">← Pesquisar aluno</a></p>
+<section class="cartao">
+  <h1>Histórico de {{ aluno.nome }}</h1>
+  <p>Número {{ aluno.numero }}{% if aluno.turma %}, turma {{ aluno.turma.nome }}{% endif %}</p>
+  {% if registos %}
+  <div class="tabela-scroll">
+  <table>
+    <thead><tr><th>Data</th><th>Registo</th><th>Descrição</th><th><span class="so-leitor">Acções</span></th></tr></thead>
+    <tbody>
+    {% for data, tipo, item in registos %}
+      <tr>
+        <td>{{ data.strftime('%d/%m/%Y') }}</td>
+        {% if tipo == 'ocorrencia' %}
+        <td>Ocorrência <small>({{ papeis[item.papel]|lower }})</small></td>
+        <td>{{ item.ocorrencia.descricao|truncate(90) }}</td>
+        {% else %}
+        <td>{{ item.tipo_nome }} <span class="selo {{ 'ok' if item.estado == 'cumprida' else 'alerta' }}">{{ item.estado_nome }}</span></td>
+        <td>{{ item.descricao|truncate(90) }}{% if item.nota %}<br><small>Nota: {{ item.nota }}</small>{% endif %}</td>
+        {% endif %}
+        <td><a class="botao secundario" href="{{ url_for('ocorrencias.detalhe', ocorrencia_id=item.ocorrencia_id) }}">Abrir<span class="so-leitor"> ocorrência de {{ data.strftime('%d/%m/%Y') }}</span></a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <p class="vazio">Este aluno não tem ocorrências nem medidas registadas.</p>
+  {% endif %}
+</section>
+{% endblock %}

@@ -40,7 +40,9 @@ def client(app):
 
 
 def entrar(client, username, password="palavra-passe-1", **kw):
-    return client.post("/login", data={"username": username, "password": password}, **kw)
+    # O Administrador tem o seu próprio endereço de início de sessão
+    url = "/admin/login" if username == "admin" else "/login"
+    return client.post(url, data={"username": username, "password": password}, **kw)
 
 
 def test_pagina_protegida_sem_sessao_vai_para_login(client):
@@ -94,7 +96,7 @@ def test_logout_termina_sessao(client):
 
 
 def test_next_externo_e_ignorado(client):
-    r = client.post("/login?next=https://evil.example", data={"username": "admin", "password": "palavra-passe-1"})
+    r = client.post("/admin/login?next=https://evil.example", data={"username": "admin", "password": "palavra-passe-1"})
     assert r.headers["Location"].endswith("/admin/")
     client.post("/logout")
     r = client.post("/login?next=//evil.example", data={"username": "coord", "password": "palavra-passe-1"})
@@ -102,7 +104,7 @@ def test_next_externo_e_ignorado(client):
 
 
 def test_next_interno_e_respeitado(client):
-    r = client.post("/login?next=/admin/utilizadores", data={"username": "admin", "password": "palavra-passe-1"})
+    r = client.post("/admin/login?next=/admin/utilizadores", data={"username": "admin", "password": "palavra-passe-1"})
     assert r.headers["Location"].endswith("/admin/utilizadores")
 
 

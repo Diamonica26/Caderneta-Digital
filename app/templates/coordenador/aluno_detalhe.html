@@ -43,16 +43,20 @@
   </dl>
 </section>
 
+{% if current_user.perfil == 'coordenador' %}
 <section class="cartao">
   <div class="cabecalho-cartao">
     <h2>Histórico de ocorrências ({{ historico|length }})</h2>
-    <a class="botao secundario" href="{{ url_for('ocorrencias.nova', aluno=aluno.id) }}">Registar ocorrência</a>
+    <div class="acoes-linha">
+      <a class="botao secundario" href="{{ url_for('ocorrencias.historico_aluno', aluno_id=aluno.id) }}">Histórico com medidas</a>
+      <a class="botao secundario" href="{{ url_for('ocorrencias.nova', aluno=aluno.id) }}">Registar ocorrência</a>
+    </div>
   </div>
 
   {% if historico %}
   <div class="tabela-scroll">
   <table>
-    <thead><tr><th>Data</th><th>Papel</th><th>Descrição</th><th>Também envolvidos</th><th></th></tr></thead>
+    <thead><tr><th>Data</th><th>Papel</th><th>Descrição</th><th>Também envolvidos</th><th><span class="so-leitor">Acções</span></th></tr></thead>
     <tbody>
     {% for p in historico %}
       {% set oc = p.ocorrencia %}
@@ -74,4 +78,5 @@
   <p class="vazio">Este aluno não tem ocorrências registadas.</p>
   {% endif %}
 </section>
+{% endif %}
 {% endblock %}
