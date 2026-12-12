@@ -2,22 +2,12 @@
 
 **Período:** 6 a 9 de Dezembro de 2026
 
-> Regra do ficheiro: o que está escrito tem de ser verdade e ter a data certa.
-> Um `[PREENCHER]` visível é preferível a um texto inventado.
-> Se uma parte não aconteceu (por exemplo, uma reunião que não se realizou), escreve a frase verdadeira.
-
 ## 1. Planeamento
 
 **Data em que esta parte foi registada:** 6 de Dezembro de 2026
 
 ### Objectivo da Sprint
-
-[PREENCHER]
-
-### Tecnologia
-
-Flask + SQLite, com SQLAlchemy (a base de dados escolhe-se pela variável `DATABASE_URL`).
-Páginas com Jinja2, sessões com Flask-Login e testes automáticos com pytest.
+Antecipar o registo de medidas aplicadas às ocorrências e regularizar a issue duplicada.
 
 ### Equipa e responsáveis
 
@@ -26,11 +16,7 @@ Páginas com Jinja2, sessões com Flask-Login e testes automáticos com pytest.
 - Developers: Diamonica da Silva e Elisa Amaro
 
 ### Issues da Sprint
-
-| Issue | Título | Responsável | Situação no planeamento |
-|---|---|---|---|
-| #[PREENCHER] | Associação de vários alunos a uma ocorrência | — | Duplicada da #5. Fechada como duplicada, sem trabalho novo nesta Sprint. |
-| #[PREENCHER] | Registo de medidas aplicadas | [PREENCHER] | Prevista para a Sprint 5 e antecipada para esta Sprint. |
+issue #7- Registo de medidas aplicadas
 
 ### Nota do planeamento: issue duplicada
 
@@ -44,10 +30,10 @@ Estado da issue duplicada no GitHub: fechada como duplicada da #5 a 6 de Dezembr
 
 ### 6 de Dezembro
 
-- Realizou-se: [PREENCHER]
+- Realizou-se:não se realizou
 - O que foi feito: Registo do planeamento da Sprint 4 e resolução da issue duplicada.
-- O que vai ser feito: [PREENCHER]
-- Impedimentos: [PREENCHER]
+- O que vai ser feito: 
+- Impedimentos:
 
 ### 7 de Dezembro
 
@@ -58,10 +44,10 @@ Estado da issue duplicada no GitHub: fechada como duplicada da #5 a 6 de Dezembr
 
 ### 8 de Dezembro
 
-- Realizou-se: [PREENCHER]
-- O que foi feito: [PREENCHER]
-- O que vai ser feito: [PREENCHER]
-- Impedimentos: [PREENCHER]
+- Realizou-se: não houve reunião diaria
+- O que foi feito: Elisa Amaro verificou e reanalisou o enunciado para ver se o que está sendo feito vai de acordo
+- O que vai ser feito: 
+- Impedimentos: 
 
 ### 9 de Dezembro
 
