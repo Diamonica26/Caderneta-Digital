@@ -43,10 +43,14 @@
   </dl>
 </section>
 
+{% if current_user.perfil == 'coordenador' %}
 <section class="cartao">
   <div class="cabecalho-cartao">
     <h2>Histórico de ocorrências ({{ historico|length }})</h2>
-    <a class="botao secundario" href="{{ url_for('ocorrencias.nova', aluno=aluno.id) }}">Registar ocorrência</a>
+    <div class="acoes-linha">
+      <a class="botao secundario" href="{{ url_for('ocorrencias.historico_aluno', aluno_id=aluno.id) }}">Histórico completo</a>
+      <a class="botao secundario" href="{{ url_for('ocorrencias.nova', aluno=aluno.id) }}">Registar ocorrência</a>
+    </div>
   </div>
 
   {% if historico %}
@@ -74,4 +78,5 @@
   <p class="vazio">Este aluno não tem ocorrências registadas.</p>
   {% endif %}
 </section>
+{% endif %}
 {% endblock %}

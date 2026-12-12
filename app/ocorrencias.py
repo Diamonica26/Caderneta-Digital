@@ -1,11 +1,12 @@
 from datetime import date
+from flask import abort
 
 from flask import Blueprint, flash, redirect, render_template, request, url_for
 from flask_login import current_user
 
 from .decorators import perfil_required
 from .extensions import db
-from .models import ADMIN, COORDENADOR, Aluno, Ocorrencia, OcorrenciaAluno
+from .models import (COORDENADOR, DIRECAO, Aluno, Ocorrencia, OcorrenciaAluno, Medida, Interveniente, TIPOS_MEDIDA, ESTADOS_MEDIDA)
 
 bp = Blueprint("ocorrencias", __name__, url_prefix="/coordenador/ocorrencias")
 
@@ -85,7 +86,7 @@ def _ler_ocorrencia(form):
 
 
 @bp.route("/")
-@perfil_required(COORDENADOR, ADMIN)
+@perfil_required(COORDENADOR)
 def lista():
     q = request.args.get("q", "").strip()
     de = request.args.get("de", "").strip()
@@ -109,7 +110,7 @@ def lista():
 
 
 @bp.route("/nova", methods=["GET", "POST"])
-@perfil_required(COORDENADOR, ADMIN)
+@perfil_required(COORDENADOR)
 def nova():
     if request.method == "POST":
         dados, erro = _ler_ocorrencia(request.form)
@@ -147,7 +148,97 @@ def nova():
 
 
 @bp.route("/<int:ocorrencia_id>")
-@perfil_required(COORDENADOR, ADMIN)
+@perfil_required(COORDENADOR, DIRECAO)
 def detalhe(ocorrencia_id):
     oc = db.get_or_404(Ocorrencia, ocorrencia_id)
-    return render_template("ocorrencias/detalhe.html", oc=oc)
+    return render_template("ocorrencias/detalhe.html", oc=oc, tipos_medida=TIPOS_MEDIDA, estados=ESTADOS_MEDIDA)
+
+# Issue 20: histórico cronológico acessível ao coordenador e à Direcção.
+@bp.route("/historico")
+@perfil_required(COORDENADOR, DIRECAO)
+def historico_busca():
+    q = request.args.get("q", "").strip()
+    alunos = []
+    if q:
+        padrao = f"%{q}%"
+        alunos = db.session.execute(db.select(Aluno).where(
+            db.or_(Aluno.nome.ilike(padrao), Aluno.numero.ilike(padrao))
+        ).order_by(Aluno.nome)).scalars().all()
+    return render_template("ocorrencias/historico_busca.html", alunos=alunos, q=q)
+
+@bp.route("/historico/<int:aluno_id>")
+@perfil_required(COORDENADOR, DIRECAO)
+def historico_aluno(aluno_id):
+    aluno = db.get_or_404(Aluno, aluno_id)
+    registos = []
+    for p in aluno.ocorrencias:
+        registos.append((p.ocorrencia.data_ocorrencia, "ocorrencia", p.ocorrencia))
+    for m in aluno.medidas:
+        registos.append((m.data_aplicacao, "medida", m))
+    registos.sort(key=lambda x: (x[0], x[2].id))
+    return render_template("ocorrencias/historico_aluno.html", aluno=aluno, registos=registos, tipos_medida=TIPOS_MEDIDA, estados=ESTADOS_MEDIDA)
+
+@bp.route("/<int:ocorrencia_id>/medidas", methods=["POST"])
+@perfil_required(COORDENADOR)
+def criar_medida(ocorrencia_id):
+    oc = db.get_or_404(Ocorrencia, ocorrencia_id)
+    aluno_id = request.form.get("aluno_id", "")
+    tipo = request.form.get("tipo", "")
+    descricao = request.form.get("descricao", "").strip()
+    try:
+        data_aplicacao = date.fromisoformat(request.form.get("data_aplicacao", ""))
+    except ValueError:
+        data_aplicacao = None
+    ids = {p.aluno_id for p in oc.participantes if p.papel == "interveniente"}
+    if len(descricao) > 1000:
+        flash("A descrição da medida é demasiado longa (máximo 1000 caracteres).", "erro")
+        return redirect(url_for("ocorrencias.detalhe", ocorrencia_id=oc.id))
+    if not aluno_id.isdigit() or int(aluno_id) not in ids or tipo not in TIPOS_MEDIDA or not descricao or not data_aplicacao or data_aplicacao < oc.data_ocorrencia or data_aplicacao > date.today():
+        flash("Verifica o aluno (tem de ser interveniente), o tipo, a descrição e a data da medida.", "erro")
+    else:
+        db.session.add(Medida(ocorrencia_id=oc.id, aluno_id=int(aluno_id), tipo=tipo, descricao=descricao, data_aplicacao=data_aplicacao))
+        db.session.commit()
+        flash("Medida registada.", "ok")
+    return redirect(url_for("ocorrencias.detalhe", ocorrencia_id=oc.id))
+
+@bp.route("/medidas/<int:medida_id>/estado", methods=["POST"])
+@perfil_required(COORDENADOR)
+def atualizar_estado_medida(medida_id):
+    medida = db.get_or_404(Medida, medida_id)
+    estado = request.form.get("estado", "")
+    if estado in ESTADOS_MEDIDA:
+        medida.estado = estado
+        db.session.commit()
+        flash("Estado da medida actualizado.", "ok")
+    else:
+        flash("Estado inválido.", "erro")
+    return redirect(url_for("ocorrencias.detalhe", ocorrencia_id=medida.ocorrencia_id))
+
+@bp.route("/<int:ocorrencia_id>/intervenientes", methods=["POST"])
+@perfil_required(COORDENADOR)
+def criar_interveniente(ocorrencia_id):
+    oc = db.get_or_404(Ocorrencia, ocorrencia_id)
+    nome = request.form.get("nome", "").strip()
+    tipo = request.form.get("tipo_pessoa", "")
+    papel = request.form.get("papel", "")
+    if len(nome) > 120:
+        flash("O nome é demasiado longo (máximo 120 caracteres).", "erro")
+    elif not nome or tipo not in {"professor", "funcionario", "aluno"} or papel not in {"interveniente", "testemunha"}:
+        flash("Indica um nome, tipo de pessoa e papel válidos.", "erro")
+    else:
+        db.session.add(Interveniente(ocorrencia_id=oc.id, nome=nome, tipo_pessoa=tipo, papel=papel))
+        db.session.commit()
+        flash("Participante acrescentado.", "ok")
+    return redirect(url_for("ocorrencias.detalhe", ocorrencia_id=oc.id))
+
+@bp.route("/<int:ocorrencia_id>/intervenientes/<int:participante_id>/remover", methods=["POST"])
+@perfil_required(COORDENADOR)
+def remover_interveniente(ocorrencia_id, participante_id):
+    participante = db.get_or_404(Interveniente, participante_id)
+    if participante.ocorrencia_id != ocorrencia_id:
+        abort(404)
+    db.session.delete(participante)
+    db.session.commit()
+    return redirect(url_for("ocorrencias.detalhe", ocorrencia_id=ocorrencia_id))
+
+

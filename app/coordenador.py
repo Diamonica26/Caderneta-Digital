@@ -2,6 +2,7 @@ import re
 from datetime import date, datetime
 
 from flask import Blueprint, flash, redirect, render_template, request, url_for
+from flask_login import current_user
 
 from .decorators import perfil_required
 from .extensions import db
@@ -231,12 +232,14 @@ def novo_aluno():
 @perfil_required(COORDENADOR, ADMIN)
 def aluno_detalhe(aluno_id):
     aluno = db.get_or_404(Aluno, aluno_id)
-    historico = db.session.execute(
-        db.select(OcorrenciaAluno)
-        .join(Ocorrencia, Ocorrencia.id == OcorrenciaAluno.ocorrencia_id)
-        .where(OcorrenciaAluno.aluno_id == aluno.id)
-        .order_by(Ocorrencia.data_ocorrencia.desc(), Ocorrencia.id.desc())
-    ).scalars().all()
+    historico = []
+    if current_user.perfil == COORDENADOR:       # o Administrador não vê ocorrências
+        historico = db.session.execute(
+            db.select(OcorrenciaAluno)
+            .join(Ocorrencia, Ocorrencia.id == OcorrenciaAluno.ocorrencia_id)
+            .where(OcorrenciaAluno.aluno_id == aluno.id)
+            .order_by(Ocorrencia.data_ocorrencia.desc(), Ocorrencia.id.desc())
+        ).scalars().all()
     return render_template(
         "coordenador/aluno_detalhe.html", aluno=aluno, historico=historico, papeis=PAPEIS
     )
@@ -270,3 +273,4 @@ def alternar_aluno(aluno_id):
     db.session.commit()
     flash(f"Aluno «{aluno.nome}» {'activado' if aluno.ativo else 'desactivado'}.", "ok")
     return redirect(url_for("coordenador.alunos"))
+

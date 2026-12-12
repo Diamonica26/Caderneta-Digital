@@ -75,7 +75,8 @@ def test_paginas_de_gestao_exigem_sessao(client, url):
 
 def test_coordenador_e_admin_acedem_a_gestao(client):
     for username in ("coord", "admin"):
-        client.post("/login", data={"username": username, "password": "palavra-passe-1"})
+        caminho = "/admin/login" if username == "admin" else "/login"
+        client.post(caminho, data={"username": username, "password": "palavra-passe-1"})
         assert client.get("/coordenador/turmas").status_code == 200
         assert client.get("/coordenador/alunos").status_code == 200
         client.post("/logout")

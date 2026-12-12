@@ -2,7 +2,7 @@ import pytest
 
 from app import create_app
 from app.extensions import db
-from app.models import ADMIN, COORDENADOR, User
+from app.models import ADMIN, COORDENADOR, DIRECAO, User
 
 
 class TestConfig:
@@ -40,7 +40,8 @@ def client(app):
 
 
 def entrar(client, username, password="palavra-passe-1", **kw):
-    return client.post("/login", data={"username": username, "password": password}, **kw)
+    caminho = "/admin/login" if username == "admin" else "/login"
+    return client.post(caminho, data={"username": username, "password": password}, **kw)
 
 
 def test_pagina_protegida_sem_sessao_vai_para_login(client):
@@ -94,7 +95,7 @@ def test_logout_termina_sessao(client):
 
 
 def test_next_externo_e_ignorado(client):
-    r = client.post("/login?next=https://evil.example", data={"username": "admin", "password": "palavra-passe-1"})
+    r = client.post("/admin/login?next=https://evil.example", data={"username": "admin", "password": "palavra-passe-1"})
     assert r.headers["Location"].endswith("/admin/")
     client.post("/logout")
     r = client.post("/login?next=//evil.example", data={"username": "coord", "password": "palavra-passe-1"})
@@ -102,7 +103,7 @@ def test_next_externo_e_ignorado(client):
 
 
 def test_next_interno_e_respeitado(client):
-    r = client.post("/login?next=/admin/utilizadores", data={"username": "admin", "password": "palavra-passe-1"})
+    r = client.post("/admin/login?next=/admin/utilizadores", data={"username": "admin", "password": "palavra-passe-1"})
     assert r.headers["Location"].endswith("/admin/utilizadores")
 
 
@@ -142,3 +143,58 @@ def test_csrf_activo_em_producao(tmp_path):
     app = create_app(Cfg)
     r = app.test_client().post("/login", data={"username": "a", "password": "b"})
     assert r.status_code == 400
+
+
+# ------------------------------------------------------------ Login do Administrador (caminho próprio)
+
+def test_pagina_de_login_do_administrador(client):
+    r = client.get("/admin/login")
+    assert r.status_code == 200 and "Administrador" in r.get_data(as_text=True)
+
+
+def test_administrador_nao_entra_pelo_login_normal(client):
+    r = client.post("/login", data={"username": "admin", "password": "palavra-passe-1"},
+                    follow_redirects=True)
+    assert "incorrectos" in r.get_data(as_text=True)
+    assert client.get("/admin/").status_code == 302
+
+
+def test_coordenador_nao_entra_pelo_login_do_administrador(client):
+    r = client.post("/admin/login", data={"username": "coord", "password": "palavra-passe-1"},
+                    follow_redirects=True)
+    assert "incorrectos" in r.get_data(as_text=True)
+    assert client.get("/coordenador/").status_code == 302
+
+
+def test_direcao_entra_pelo_login_normal_e_nao_pelo_do_administrador(client):
+    u = User(nome="Dir", username="direcao", perfil=DIRECAO)
+    u.set_password("palavra-passe-1")
+    db.session.add(u)
+    db.session.commit()
+    r = client.post("/admin/login", data={"username": "direcao", "password": "palavra-passe-1"})
+    assert r.status_code == 200
+    r = client.post("/login", data={"username": "direcao", "password": "palavra-passe-1"})
+    assert r.status_code == 302 and r.headers["Location"].endswith("/coordenador/ocorrencias/historico")
+
+
+def test_area_errada_da_a_mesma_mensagem_que_palavra_passe_errada(client):
+    errada = client.post("/admin/login", data={"username": "admin", "password": "x"},
+                         follow_redirects=True).get_data(as_text=True)
+    area = client.post("/admin/login", data={"username": "coord", "password": "palavra-passe-1"},
+                       follow_redirects=True).get_data(as_text=True)
+    assert "Utilizador ou palavra-passe incorrectos." in errada
+    assert "Utilizador ou palavra-passe incorrectos." in area
+
+
+def test_sem_sessao_o_admin_vai_para_o_login_dele_e_os_outros_para_o_normal(client):
+    assert client.get("/admin/").headers["Location"].endswith("/admin/login?next=/admin/")
+    loc = client.get("/coordenador/turmas").headers["Location"]
+    assert "/login" in loc and "/admin/login" not in loc
+
+
+def test_logout_volta_ao_login_da_propria_area(client):
+    entrar(client, "admin")
+    assert client.post("/logout").headers["Location"].endswith("/admin/login")
+    entrar(client, "coord")
+    loc = client.post("/logout").headers["Location"]
+    assert loc.endswith("/login") and not loc.endswith("/admin/login")

@@ -7,10 +7,12 @@ from .extensions import db, login_manager
 
 ADMIN = "administrador"
 COORDENADOR = "coordenador"
+DIRECAO = "direcao"
 
 PERFIS = {
     ADMIN: "Administrador",
     COORDENADOR: "Coordenador de turno",
+    DIRECAO: "Direcção",
 }
 
 TURNOS = {
@@ -79,6 +81,8 @@ class Aluno(db.Model):
     ativo = db.Column(db.Boolean, nullable=False, default=True)
 
     turma = db.relationship("Turma", back_populates="alunos")
+    ocorrencias = db.relationship("OcorrenciaAluno", back_populates="aluno", cascade="all, delete-orphan")
+    medidas = db.relationship("Medida", back_populates="aluno", cascade="all, delete-orphan")
 
     @property
     def idade(self):
@@ -110,6 +114,8 @@ class Ocorrencia(db.Model):
     participantes = db.relationship(
         "OcorrenciaAluno", back_populates="ocorrencia", cascade="all, delete-orphan"
     )
+    medidas = db.relationship("Medida", back_populates="ocorrencia", cascade="all, delete-orphan")
+    outros_participantes = db.relationship("Interveniente", back_populates="ocorrencia", cascade="all, delete-orphan")
 
     def _alunos(self, papel):
         return sorted(
@@ -139,9 +145,41 @@ class OcorrenciaAluno(db.Model):
     papel = db.Column(db.String(15), nullable=False)
 
     ocorrencia = db.relationship("Ocorrencia", back_populates="participantes")
-    aluno = db.relationship("Aluno")
+    aluno = db.relationship("Aluno", back_populates="ocorrencias")
 
 
 @login_manager.user_loader
 def load_user(user_id):
     return db.session.get(User, int(user_id))
+
+TIPOS_MEDIDA = {
+    "advertencia_oral": "Advertência oral",
+    "advertencia_escrita": "Advertência escrita",
+    "suspensao": "Suspensão",
+    "outra": "Outra medida",
+}
+ESTADOS_MEDIDA = {"pendente": "Pendente", "cumprida": "Cumprida", "nao_cumprida": "Não cumprida"}
+
+class Medida(db.Model):
+    __tablename__ = "medidas"
+    id = db.Column(db.Integer, primary_key=True)
+    ocorrencia_id = db.Column(db.Integer, db.ForeignKey("ocorrencias.id"), nullable=False, index=True)
+    aluno_id = db.Column(db.Integer, db.ForeignKey("alunos.id"), nullable=False, index=True)
+    tipo = db.Column(db.String(30), nullable=False)
+    descricao = db.Column(db.String(1000), nullable=False)
+    data_aplicacao = db.Column(db.Date, nullable=False, index=True)
+    estado = db.Column(db.String(20), nullable=False, default="pendente")
+    ocorrencia = db.relationship("Ocorrencia", back_populates="medidas")
+    aluno = db.relationship("Aluno", back_populates="medidas")
+
+class Interveniente(db.Model):
+    __tablename__ = "ocorrencia_intervenientes"
+    id = db.Column(db.Integer, primary_key=True)
+    ocorrencia_id = db.Column(db.Integer, db.ForeignKey("ocorrencias.id"), nullable=False, index=True)
+    nome = db.Column(db.String(120), nullable=False)
+    tipo_pessoa = db.Column(db.String(20), nullable=False)
+    papel = db.Column(db.String(20), nullable=False)
+    ocorrencia = db.relationship("Ocorrencia", back_populates="outros_participantes")
+
+
+
