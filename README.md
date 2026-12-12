@@ -82,4 +82,31 @@ Links do projecto
 - **Repositório GitHub:** https://github.com/Diamonica26/Caderneta-Digital
 - **GitHub Projects:** https://github.com/users/Diamonica26/projects/1
 
+## Instalação e execução
+
+```bash
+python -m venv .venv
+.venv\Scripts\activate        # Windows (em Linux/macOS: source .venv/bin/activate)
+pip install -r requirements.txt
+flask --app run criar-utilizador
+python run.py
+```
+
+A aplicação fica em http://127.0.0.1:5000. O Administrador entra em http://127.0.0.1:5000/admin/login.
+Os testes automáticos correm com `python -m pytest`.
+
+## Relatório de testes da interface (12 de Dezembro de 2026)
+
+Verificações automáticas, feitas com um navegador (Chromium) e apoio de Inteligência Artificial, só com dados fictícios.
+
+| Verificação | Resultado |
+|---|---|
+| Testes automáticos (`pytest`) | 124 passaram |
+| Contraste dos pares de cores de texto e fundo | Entre 4,68:1 e 15,15:1 (mínimo exigido: 4,5:1) |
+| Campos com etiqueta (10 páginas do coordenador) | Sem campos por etiquetar |
+| Ecrã de computador (1366 px) | 10 páginas sem deslocamento horizontal da página |
+| Ecrã de telemóvel simulado (375 px) | 10 páginas sem deslocamento horizontal da página |
+| Navegação com a tecla Tab | Todos os elementos das 10 páginas foram alcançados, com foco visível |
+| Imagens informativas | A aplicação não usa imagens |
+| Teste num telemóvel físico | Por fazer |
 
