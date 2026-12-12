@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block titulo %}{{ aluno.nome }} · Caderneta Digital{% endblock %}
+{% block conteudo %}
+<p><a href="{{ url_for('coordenador.alunos') }}">← Todos os alunos</a></p>
+
+<section class="cartao">
+  <div class="cabecalho-cartao">
+    <h1>{{ aluno.nome }}
+      <span class="selo {{ 'ok' if aluno.ativo else 'off' }}">{{ 'Activo' if aluno.ativo else 'Desactivado' }}</span>
+    </h1>
+    <div class="acoes-linha">
+      <a class="botao" href="{{ url_for('coordenador.editar_aluno', aluno_id=aluno.id) }}">Editar</a>
+      <form method="post" action="{{ url_for('coordenador.alternar_aluno', aluno_id=aluno.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="secundario">{{ 'Desactivar' if aluno.ativo else 'Activar' }}</button>
+      </form>
+    </div>
+  </div>
+
+  <dl class="ficha">
+    <dt>Número de processo</dt>
+    <dd>{{ aluno.numero }}</dd>
+
+    <dt>Data de nascimento</dt>
+    <dd>{% if aluno.data_nascimento %}{{ aluno.data_nascimento.strftime('%d/%m/%Y') }} ({{ aluno.idade }} anos){% else %}—{% endif %}</dd>
+
+    <dt>Turma</dt>
+    <dd>
+      {% if aluno.turma %}
+        <a href="{{ url_for('coordenador.turma_detalhe', turma_id=aluno.turma.id) }}">{{ aluno.turma.nome }}</a>
+        · {{ aluno.turma.ano_letivo }} · {{ aluno.turma.turno_nome }}
+        {% if not aluno.turma.ativa %}<span class="selo off">Turma desactivada</span>{% endif %}
+      {% else %}
+        <span class="selo alerta">Sem turma</span>
+      {% endif %}
+    </dd>
+
+    <dt>Encarregado de educação</dt>
+    <dd>{{ aluno.encarregado_nome or '—' }}</dd>
+
+    <dt>Contacto do encarregado</dt>
+    <dd>{{ aluno.encarregado_contacto or '—' }}</dd>
+  </dl>
+</section>
+
+<section class="cartao">
+  <div class="cabecalho-cartao">
+    <h2>Histórico de ocorrências ({{ historico|length }})</h2>
+    <a class="botao secundario" href="{{ url_for('ocorrencias.nova', aluno=aluno.id) }}">Registar ocorrência</a>
+  </div>
+
+  {% if historico %}
+  <div class="tabela-scroll">
+  <table>
+    <thead><tr><th>Data</th><th>Papel</th><th>Descrição</th><th>Também envolvidos</th><th></th></tr></thead>
+    <tbody>
+    {% for p in historico %}
+      {% set oc = p.ocorrencia %}
+      <tr>
+        <td>{{ oc.data_ocorrencia.strftime('%d/%m/%Y') }}</td>
+        <td>{{ papeis[p.papel] }}</td>
+        <td>{{ oc.descricao|truncate(90) }}</td>
+        <td>
+          {% set outros = (oc.intervenientes + oc.testemunhas)|rejectattr('id', 'equalto', aluno.id)|list %}
+          {% for o in outros %}{{ o.nome }}{{ ', ' if not loop.last }}{% else %}—{% endfor %}
+        </td>
+        <td><a class="botao secundario" href="{{ url_for('ocorrencias.detalhe', ocorrencia_id=oc.id) }}">Ver</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <p class="vazio">Este aluno não tem ocorrências registadas.</p>
+  {% endif %}
+</section>
+{% endblock %}
