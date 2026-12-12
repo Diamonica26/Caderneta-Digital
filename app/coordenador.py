@@ -5,7 +5,7 @@ from flask import Blueprint, flash, redirect, render_template, request, url_for
 
 from .decorators import perfil_required
 from .extensions import db
-from .models import ADMIN, COORDENADOR, TURNOS, Aluno, Turma
+from .models import ADMIN, COORDENADOR, PAPEIS, TURNOS, Aluno, Ocorrencia, OcorrenciaAluno, Turma
 
 bp = Blueprint("coordenador", __name__, url_prefix="/coordenador")
 
@@ -231,7 +231,15 @@ def novo_aluno():
 @perfil_required(COORDENADOR, ADMIN)
 def aluno_detalhe(aluno_id):
     aluno = db.get_or_404(Aluno, aluno_id)
-    return render_template("coordenador/aluno_detalhe.html", aluno=aluno)
+    historico = db.session.execute(
+        db.select(OcorrenciaAluno)
+        .join(Ocorrencia, Ocorrencia.id == OcorrenciaAluno.ocorrencia_id)
+        .where(OcorrenciaAluno.aluno_id == aluno.id)
+        .order_by(Ocorrencia.data_ocorrencia.desc(), Ocorrencia.id.desc())
+    ).scalars().all()
+    return render_template(
+        "coordenador/aluno_detalhe.html", aluno=aluno, historico=historico, papeis=PAPEIS
+    )
 
 
 @bp.route("/alunos/<int:aluno_id>/editar", methods=["GET", "POST"])
