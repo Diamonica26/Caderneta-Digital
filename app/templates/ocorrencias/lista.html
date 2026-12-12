@@ -17,7 +17,7 @@
   {% if ocorrencias %}
   <div class="tabela-scroll">
   <table>
-    <thead><tr><th>Data</th><th>Intervenientes</th><th>Descrição</th><th>Registada por</th><th></th></tr></thead>
+    <thead><tr><th>Data</th><th>Intervenientes</th><th>Descrição</th><th>Registada por</th><th><span class="so-leitor">Acções</span></th></tr></thead>
     <tbody>
     {% for oc in ocorrencias %}
       <tr>
@@ -25,7 +25,7 @@
         <td>{% for a in oc.intervenientes %}{{ a.nome }}{{ ', ' if not loop.last }}{% endfor %}</td>
         <td>{{ oc.descricao|truncate(110) }}</td>
         <td>{{ oc.registado_por.nome }}</td>
-        <td><a class="botao secundario" href="{{ url_for('ocorrencias.detalhe', ocorrencia_id=oc.id) }}">Ver</a></td>
+        <td><a class="botao secundario" href="{{ url_for('ocorrencias.detalhe', ocorrencia_id=oc.id) }}">Ver<span class="so-leitor"> ocorrência de {{ oc.data_ocorrencia.strftime('%d/%m/%Y') }}</span></a></td>
       </tr>
     {% endfor %}
     </tbody>

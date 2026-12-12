@@ -1,7 +1,22 @@
 {% extends "base.html" %}
 {% block titulo %}Ocorrência de {{ oc.data_ocorrencia.strftime('%d/%m/%Y') }} · Caderneta Digital{% endblock %}
 {% block conteudo %}
+{% set edita = current_user.perfil == 'coordenador' %}
+{# A Direcção não tem acesso à gestão de alunos: os nomes levam ao histórico #}
+{% set destino_aluno = 'coordenador.aluno_detalhe' if edita else 'ocorrencias.historico_aluno' %}
+{% if edita %}
 <p><a href="{{ url_for('ocorrencias.lista') }}">← Todas as ocorrências</a></p>
+{% else %}
+<p><a href="{{ url_for('ocorrencias.historico_busca') }}">← Pesquisar aluno</a></p>
+{% endif %}
+
+{% macro alunos(lista) %}
+  {% for a in lista %}
+    <a href="{{ url_for(destino_aluno, aluno_id=a.id) }}">{{ a.nome }}</a>
+    <small>(nº {{ a.numero }}{% if a.turma %}, {{ a.turma.nome }}{% endif %})</small>{{ '' if loop.last else ' · ' }}
+  {% endfor %}
+{% endmacro %}
+
 <section class="cartao">
   <h1>Ocorrência de {{ oc.data_ocorrencia.strftime('%d/%m/%Y') }}</h1>
 
@@ -10,19 +25,11 @@
     <dd><p class="texto-longo">{{ oc.descricao }}</p></dd>
 
     <dt>Intervenientes</dt>
-    <dd>
-      {% for a in oc.intervenientes %}
-        <a href="{{ url_for('coordenador.aluno_detalhe', aluno_id=a.id) }}">{{ a.nome }}</a>
-        <small>(nº {{ a.numero }}{% if a.turma %}, {{ a.turma.nome }}{% endif %})</small>{{ '' if loop.last else ' · ' }}
-      {% endfor %}
-    </dd>
+    <dd>{{ alunos(oc.intervenientes) }}</dd>
 
     <dt>Testemunhas</dt>
     <dd>
-      {% for a in oc.testemunhas %}
-        <a href="{{ url_for('coordenador.aluno_detalhe', aluno_id=a.id) }}">{{ a.nome }}</a>
-        <small>(nº {{ a.numero }}{% if a.turma %}, {{ a.turma.nome }}{% endif %})</small>{{ '' if loop.last else ' · ' }}
-      {% endfor %}
+      {{ alunos(oc.testemunhas) }}
       {% if oc.outras_testemunhas %}{{ ' · ' if oc.testemunhas }}{{ oc.outras_testemunhas }}{% endif %}
       {% if not oc.testemunhas and not oc.outras_testemunhas %}—{% endif %}
     </dd>
@@ -30,5 +37,107 @@
     <dt>Registada por</dt>
     <dd>{{ oc.registado_por.nome }} · {{ oc.criado_em.strftime('%d/%m/%Y às %H:%M') }}</dd>
   </dl>
+</section>
+
+<section class="cartao">
+  <h2>Professores e funcionários</h2>
+  {% if oc.outros_participantes %}
+  <ul class="registos">
+    {% for p in oc.outros_participantes %}
+    <li class="cabecalho-cartao">
+      <span>{{ p.nome }} <small>({{ tipos_pessoa[p.tipo_pessoa] }}, {{ papeis[p.papel]|lower }})</small></span>
+      {% if edita %}
+      <form method="post" action="{{ url_for('ocorrencias.remover_interveniente', ocorrencia_id=oc.id, pessoa_id=p.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="secundario">Remover<span class="so-leitor"> {{ p.nome }}</span></button>
+      </form>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="vazio">Nenhum professor ou funcionário registado.</p>
+  {% endif %}
+
+  {% if edita %}
+  <h3>Acrescentar pessoa</h3>
+  <form method="post" action="{{ url_for('ocorrencias.criar_interveniente', ocorrencia_id=oc.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Nome
+      <input type="text" name="nome" required maxlength="120" value="{{ form_pessoa.get('nome', '') }}">
+    </label>
+    <label>Tipo
+      <select name="tipo_pessoa">
+        {% for v, n in tipos_pessoa.items() %}<option value="{{ v }}" {{ 'selected' if form_pessoa.get('tipo_pessoa') == v }}>{{ n }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Papel
+      <select name="papel">
+        {% for v, n in papeis.items() %}<option value="{{ v }}" {{ 'selected' if form_pessoa.get('papel') == v }}>{{ n }}</option>{% endfor %}
+      </select>
+    </label>
+    <button type="submit">Acrescentar pessoa</button>
+  </form>
+  {% endif %}
+</section>
+
+<section class="cartao">
+  <h2>Medidas aplicadas</h2>
+  {% if oc.medidas %}
+  <ul class="registos">
+    {% for m in oc.medidas %}
+    <li>
+      <p><strong>{{ m.aluno.nome }}</strong>: {{ m.tipo_nome }}
+        <span class="selo {{ 'ok' if m.estado == 'cumprida' else 'alerta' }}">{{ m.estado_nome }}</span></p>
+      <p class="texto-longo">{{ m.descricao }}</p>
+      <small>Aplicada em {{ m.data_aplicacao.strftime('%d/%m/%Y') }}. Responsável: {{ m.responsavel }}.</small>
+      {% if m.nota %}<p>Nota: {{ m.nota }}</p>{% endif %}
+      {% if edita %}
+      <form method="post" action="{{ url_for('ocorrencias.alterar_estado_medida', medida_id=m.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label>Estado do cumprimento
+          <select name="estado">
+            {% for v, n in estados.items() %}<option value="{{ v }}" {{ 'selected' if m.estado == v }}>{{ n }}</option>{% endfor %}
+          </select>
+        </label>
+        <label>Nota (opcional)
+          <input type="text" name="nota" maxlength="500" value="{{ m.nota or '' }}">
+        </label>
+        <button type="submit" class="secundario">Guardar estado</button>
+      </form>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="vazio">Sem medidas registadas.</p>
+  {% endif %}
+
+  {% if edita %}
+  <h3>Registar medida</h3>
+  <form method="post" action="{{ url_for('ocorrencias.criar_medida', ocorrencia_id=oc.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Aluno abrangido
+      <select name="aluno_id" required>
+        {% for a in oc.intervenientes %}<option value="{{ a.id }}" {{ 'selected' if form_medida.get('aluno_id') == a.id|string }}>{{ a.nome }} (nº {{ a.numero }})</option>{% endfor %}
+      </select>
+    </label>
+    <label>Tipo de medida
+      <select name="tipo">
+        {% for v, n in tipos_medida.items() %}<option value="{{ v }}" {{ 'selected' if form_medida.get('tipo') == v }}>{{ n }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Descrição da medida
+      <textarea name="descricao" rows="3" required maxlength="1000">{{ form_medida.get('descricao', '') }}</textarea>
+    </label>
+    <label>Responsável
+      <input type="text" name="responsavel" required maxlength="120" value="{{ form_medida.get('responsavel', current_user.nome) }}">
+    </label>
+    <label>Data de aplicação
+      <input type="date" name="data_aplicacao" required min="{{ oc.data_ocorrencia.isoformat() }}" max="{{ hoje }}" value="{{ form_medida.get('data_aplicacao', hoje) }}">
+    </label>
+    <button type="submit">Registar medida</button>
+  </form>
+  {% endif %}
 </section>
 {% endblock %}

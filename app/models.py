@@ -7,10 +7,12 @@ from .extensions import db, login_manager
 
 ADMIN = "administrador"
 COORDENADOR = "coordenador"
+DIRECAO = "direcao"
 
 PERFIS = {
     ADMIN: "Administrador",
     COORDENADOR: "Coordenador de turno",
+    DIRECAO: "Direcção",
 }
 
 TURNOS = {
@@ -95,6 +97,25 @@ PAPEIS = {
 }
 
 
+TIPOS_PESSOA = {
+    "professor": "Professor",
+    "funcionario": "Funcionário",
+}
+
+TIPOS_MEDIDA = {
+    "advertencia_oral": "Advertência oral",
+    "advertencia_escrita": "Advertência escrita",
+    "suspensao": "Suspensão",
+    "outra": "Outra medida",
+}
+
+ESTADOS_MEDIDA = {
+    "pendente": "Pendente",
+    "cumprida": "Cumprida",
+    "nao_cumprida": "Não cumprida",
+}
+
+
 class Ocorrencia(db.Model):
     __tablename__ = "ocorrencias"
 
@@ -109,6 +130,14 @@ class Ocorrencia(db.Model):
     registado_por = db.relationship("User")
     participantes = db.relationship(
         "OcorrenciaAluno", back_populates="ocorrencia", cascade="all, delete-orphan"
+    )
+
+    medidas = db.relationship(
+        "Medida", back_populates="ocorrencia", cascade="all, delete-orphan",
+        order_by="Medida.data_aplicacao",
+    )
+    outros_participantes = db.relationship(
+        "Interveniente", cascade="all, delete-orphan", order_by="Interveniente.nome"
     )
 
     def _alunos(self, papel):
@@ -140,6 +169,45 @@ class OcorrenciaAluno(db.Model):
 
     ocorrencia = db.relationship("Ocorrencia", back_populates="participantes")
     aluno = db.relationship("Aluno")
+
+
+class Interveniente(db.Model):
+    """Professor ou funcionário que interveio numa ocorrência ou a testemunhou."""
+
+    __tablename__ = "ocorrencia_intervenientes"
+
+    id = db.Column(db.Integer, primary_key=True)
+    ocorrencia_id = db.Column(db.Integer, db.ForeignKey("ocorrencias.id"), nullable=False, index=True)
+    nome = db.Column(db.String(120), nullable=False)
+    tipo_pessoa = db.Column(db.String(20), nullable=False)
+    papel = db.Column(db.String(15), nullable=False)
+
+
+class Medida(db.Model):
+    """Medida aplicada a um aluno na sequência de uma ocorrência."""
+
+    __tablename__ = "medidas"
+
+    id = db.Column(db.Integer, primary_key=True)
+    ocorrencia_id = db.Column(db.Integer, db.ForeignKey("ocorrencias.id"), nullable=False, index=True)
+    aluno_id = db.Column(db.Integer, db.ForeignKey("alunos.id"), nullable=False, index=True)
+    tipo = db.Column(db.String(30), nullable=False)
+    descricao = db.Column(db.String(1000), nullable=False)
+    responsavel = db.Column(db.String(120), nullable=False)
+    data_aplicacao = db.Column(db.Date, nullable=False, index=True)
+    estado = db.Column(db.String(20), nullable=False, default="pendente")
+    nota = db.Column(db.String(500), nullable=True)
+
+    ocorrencia = db.relationship("Ocorrencia", back_populates="medidas")
+    aluno = db.relationship("Aluno")
+
+    @property
+    def tipo_nome(self):
+        return TIPOS_MEDIDA.get(self.tipo, self.tipo)
+
+    @property
+    def estado_nome(self):
+        return ESTADOS_MEDIDA.get(self.estado, self.estado)
 
 
 @login_manager.user_loader

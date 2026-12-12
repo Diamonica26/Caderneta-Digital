@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block titulo %}Histórico do aluno · Caderneta Digital{% endblock %}
+{% block conteudo %}
+<section class="cartao">
+  <h1>Histórico do aluno</h1>
+  <form method="get">
+    <label>Nome ou número de processo
+      <input type="search" name="q" value="{{ q }}" required>
+    </label>
+    <button type="submit">Pesquisar</button>
+  </form>
+  {% if q %}
+  <ul class="registos">
+    {% for aluno in alunos %}
+    <li><a href="{{ url_for('ocorrencias.historico_aluno', aluno_id=aluno.id) }}">{{ aluno.nome }} (nº {{ aluno.numero }})</a></li>
+    {% else %}
+    <li class="vazio">Nenhum aluno encontrado. Confirma o nome ou o número.</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</section>
+{% endblock %}

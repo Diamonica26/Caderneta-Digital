@@ -51,11 +51,12 @@ def test_registar_exige_sessao(client, alunos):
     assert _contar(Ocorrencia) == 0
 
 
-def test_coordenador_e_admin_acedem(client):
-    for username in ("coord", "admin"):
-        client.post("/login", data={"username": username, "password": "palavra-passe-1"})
-        assert client.get("/coordenador/ocorrencias/").status_code == 200
-        assert client.get("/coordenador/ocorrencias/nova").status_code == 200
+def test_so_o_coordenador_acede_as_ocorrencias(client):
+    for username, esperado in (("coord", 200), ("admin", 403)):
+        entrada = "/admin/login" if username == "admin" else "/login"
+        client.post(entrada, data={"username": username, "password": "palavra-passe-1"})
+        assert client.get("/coordenador/ocorrencias/").status_code == esperado
+        assert client.get("/coordenador/ocorrencias/nova").status_code == esperado
         client.post("/logout")
 
 

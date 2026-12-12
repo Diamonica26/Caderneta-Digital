@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block titulo %}Medidas pendentes · Caderneta Digital{% endblock %}
+{% block conteudo %}
+<section class="cartao">
+  <h1>Medidas pendentes</h1>
+  {% if medidas %}
+  <div class="tabela-scroll">
+  <table>
+    <thead><tr><th>Data</th><th>Aluno</th><th>Medida</th><th>Responsável</th><th><span class="so-leitor">Acções</span></th></tr></thead>
+    <tbody>
+    {% for m in medidas %}
+      <tr>
+        <td>{{ m.data_aplicacao.strftime('%d/%m/%Y') }}</td>
+        <td>{{ m.aluno.nome }}</td>
+        <td>{{ m.tipo_nome }}: {{ m.descricao|truncate(90) }}</td>
+        <td>{{ m.responsavel }}</td>
+        <td><a class="botao secundario" href="{{ url_for('ocorrencias.detalhe', ocorrencia_id=m.ocorrencia_id) }}">Ver<span class="so-leitor"> medida de {{ m.aluno.nome }}</span></a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="contagem">{{ medidas|length }} medida(s) pendente(s)</p>
+  {% else %}
+  <p class="vazio">Não há medidas pendentes.</p>
+  {% endif %}
+</section>
+{% endblock %}

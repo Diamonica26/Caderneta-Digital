@@ -1,10 +1,10 @@
 import click
-from flask import Flask, render_template
+from flask import Flask, flash, redirect, render_template, request, url_for
 
 from config import Config
 
 from .extensions import csrf, db, login_manager
-from .models import ADMIN, COORDENADOR, PERFIS, User
+from .models import ADMIN, COORDENADOR, DIRECAO, PERFIS, User
 
 
 def create_app(config_object=Config):
@@ -15,8 +15,13 @@ def create_app(config_object=Config):
     csrf.init_app(app)
     login_manager.init_app(app)
     login_manager.login_view = "auth.login"
-    login_manager.login_message = "Inicia sessão para aceder a esta página."
-    login_manager.login_message_category = "erro"
+
+    @login_manager.unauthorized_handler
+    def sem_sessao():
+        """O Administrador tem o seu próprio endereço de início de sessão."""
+        flash("Inicia sessão para aceder a esta página.", "erro")
+        destino = "auth.login_admin" if request.path.startswith("/admin") else "auth.login"
+        return redirect(url_for(destino, next=request.full_path.rstrip("?")))
 
     from . import admin, auth, coordenador, ocorrencias
 
@@ -50,7 +55,7 @@ def _registar_comandos(app):
     @app.cli.command("criar-utilizador")
     @click.option("--nome", prompt=True)
     @click.option("--username", prompt=True)
-    @click.option("--perfil", type=click.Choice([ADMIN, COORDENADOR]), prompt=True)
+    @click.option("--perfil", type=click.Choice([ADMIN, COORDENADOR, DIRECAO]), prompt=True)
     @click.password_option()
     def criar_utilizador(nome, username, perfil, password):
         """Cria um utilizador (usa para criar o primeiro Administrador)."""
