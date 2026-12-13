@@ -67,14 +67,14 @@ Formato: o que fiz, o que vou fazer e que impedimentos tenho, por membro. Cada d
 
 | Membro | O que fiz | O que vou fazer | Impedimentos |
 |---|---|---|---|
-| Diamonica Carolina da Silva | | | |
+| Diamonica Carolina da Silva | Fechei as funcionalidades de medidas, histórico e intervenientes, corri os 124 testes, testei no computador e abri o PR #26 | Preparar a publicação na Vercel | O Python não estava instalado. Registo feito a 13 de Dezembro |
 | Elisa Amaro Luqueni | | | |
 
 ### DIA 13 DE DEZEMBRO DE 2026
 
 | Membro | O que fiz | O que vou fazer | Impedimentos |
 |---|---|---|---|
-| Diamonica Carolina da Silva | | | |
+| Diamonica Carolina da Silva | Preparei o código para a Vercel e apliquei o novo visual | Publicar e testar na Vercel | O PR precisa de revisão e merge |
 | Elisa Amaro Luqueni | | | |
 
 ## 4. REVISÃO DA SPRINT
@@ -104,7 +104,7 @@ Formato: o que fiz, o que vou fazer e que impedimentos tenho, por membro. Cada d
 ## 6. CONTRIBUIÇÃO DOS MEMBROS
 
 **Diamonica Carolina da Silva**
-- **Contribuição:** [PREENCHER: com links dos pull requests]
+- **Contribuição:** fecho do produto mínimo (PR #26), preparação para a Vercel e novo visual (PR #28). Usei IA (Claude) para o código, os testes e a orientação.
 - **Revisão de código feita a um colega:** [PREENCHER: link]
 
 **Elisa Amaro Luqueni**
