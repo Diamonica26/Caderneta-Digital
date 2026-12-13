@@ -1,3 +1,5 @@
+import os
+
 import click
 from flask import Flask, flash, redirect, render_template, request, url_for
 
@@ -8,8 +10,12 @@ from .models import ADMIN, COORDENADOR, DIRECAO, PERFIS, User
 
 
 def create_app(config_object=Config):
-    app = Flask(__name__)
+    # Na Vercel os ficheiros estáticos têm de estar em public/; localmente o Flask lê-os de lá
+    app = Flask(__name__, static_folder="../public/static", static_url_path="/static")
     app.config.from_object(config_object)
+
+    if os.environ.get("VERCEL") and not os.environ.get("SECRET_KEY"):
+        raise RuntimeError("Define a variável SECRET_KEY na Vercel.")
 
     db.init_app(app)
     csrf.init_app(app)

@@ -95,6 +95,16 @@ python run.py
 A aplicação fica em http://127.0.0.1:5000. O Administrador entra em http://127.0.0.1:5000/admin/login.
 Os testes automáticos correm com `python -m pytest`.
 
+## Publicação na Vercel
+
+1. Importar o repositório na Vercel.
+2. Criar uma base de dados PostgreSQL (Neon) em *Storage* e ligá-la ao projecto, o que define `DATABASE_URL`.
+3. Definir a variável `SECRET_KEY` com um valor longo e aleatório.
+4. Publicar (*Redeploy*). As tabelas são criadas no primeiro arranque.
+5. Criar os utilizadores com `flask --app run criar-utilizador`, com `DATABASE_URL` a apontar para a base de dados da Vercel.
+
+Usar apenas dados fictícios.
+
 ## Relatório de testes da interface (12 de Dezembro de 2026)
 
 Verificações automáticas, feitas com um navegador (Chromium) e apoio de Inteligência Artificial, só com dados fictícios.
