@@ -39,6 +39,31 @@
   </dl>
 </section>
 
+{% if edita %}
+<section class="cartao">
+  <h2>Acrescentar aluno</h2>
+  {% if alunos_disponiveis %}
+  <form method="post" action="{{ url_for('ocorrencias.adicionar_aluno', ocorrencia_id=oc.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Aluno
+      <select name="aluno_id" required>
+        <option value="">Escolhe um aluno</option>
+        {% for a in alunos_disponiveis %}<option value="{{ a.id }}" {{ 'selected' if form_aluno.get('aluno_id') == a.id|string }}>{{ a.nome }} (nº {{ a.numero }}{% if a.turma %}, {{ a.turma.nome }}{% endif %})</option>{% endfor %}
+      </select>
+    </label>
+    <label>Papel
+      <select name="papel">
+        {% for v, n in papeis.items() %}<option value="{{ v }}" {{ 'selected' if form_aluno.get('papel') == v }}>{{ n }}</option>{% endfor %}
+      </select>
+    </label>
+    <button type="submit">Acrescentar aluno</button>
+  </form>
+  {% else %}
+  <p class="vazio">Todos os alunos activos já estão associados a esta ocorrência.</p>
+  {% endif %}
+</section>
+{% endif %}
+
 <section class="cartao">
   <h2>Professores e funcionários</h2>
   {% if oc.outros_participantes %}

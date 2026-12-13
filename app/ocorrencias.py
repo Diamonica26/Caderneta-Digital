@@ -149,13 +149,16 @@ def nova():
     )
 
 
-def _pagina_detalhe(oc, form_medida=None, form_pessoa=None):
+def _pagina_detalhe(oc, form_medida=None, form_pessoa=None, form_aluno=None):
     """Ficha da ocorrência. Os formulários mantêm o que foi escrito quando há um erro."""
+    associados = {p.aluno_id for p in oc.participantes}
     return render_template(
         "ocorrencias/detalhe.html",
         oc=oc,
         form_medida=form_medida or {},
         form_pessoa=form_pessoa or {},
+        form_aluno=form_aluno or {},
+        alunos_disponiveis=[a for a in _alunos_ativos() if a.id not in associados],
         tipos_medida=TIPOS_MEDIDA,
         estados=ESTADOS_MEDIDA,
         tipos_pessoa=TIPOS_PESSOA,
@@ -171,6 +174,32 @@ def detalhe(ocorrencia_id):
 
 
 # ---------------------------------------------------------------- Testemunhas e intervenientes
+
+@bp.route("/<int:ocorrencia_id>/alunos", methods=["POST"])
+@perfil_required(COORDENADOR)
+def adicionar_aluno(ocorrencia_id):
+    """Acrescenta um aluno, como interveniente ou testemunha, a uma ocorrência já registada."""
+    oc = db.get_or_404(Ocorrencia, ocorrencia_id)
+    aluno_id = request.form.get("aluno_id", "")
+    papel = request.form.get("papel", "")
+    aluno = db.session.get(Aluno, int(aluno_id)) if aluno_id.isdigit() else None
+
+    erro = None
+    if papel not in PAPEIS:
+        erro = "Escolhe o papel do aluno: interveniente ou testemunha."
+    elif aluno is None or not aluno.ativo:
+        erro = "Escolhe um aluno activo."
+    elif any(p.aluno_id == aluno.id for p in oc.participantes):
+        erro = "Esse aluno já está associado a esta ocorrência."
+    if erro:
+        flash(erro, "erro")
+        return _pagina_detalhe(oc, form_aluno=request.form)
+
+    oc.participantes.append(OcorrenciaAluno(aluno_id=aluno.id, papel=papel))
+    db.session.commit()
+    flash(f"{PAPEIS[papel]} «{aluno.nome}» acrescentado à ocorrência.", "ok")
+    return redirect(url_for("ocorrencias.detalhe", ocorrencia_id=oc.id))
+
 
 @bp.route("/<int:ocorrencia_id>/intervenientes", methods=["POST"])
 @perfil_required(COORDENADOR)
