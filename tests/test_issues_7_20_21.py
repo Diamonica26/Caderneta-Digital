@@ -1,4 +1,4 @@
-"""Testes das issues #7 (medidas), #20 (histórico do aluno) e #21 (intervenientes e testemunhas)."""
+"""Complementa test_medidas.py (#7, #20, #21): só inclui o que esse ficheiro ainda não testa."""
 from datetime import date, timedelta
 
 import pytest
@@ -77,15 +77,6 @@ def com_oc(coord, cenario):
     return coord
 
 
-def test_registar_medida_associada_a_ocorrencia_e_ao_aluno(com_oc, cenario):
-    r = _medida(com_oc, cenario["ana"], data_aplicacao=(HOJE - timedelta(days=2)).isoformat())
-    assert r.status_code == 302
-    m = db.session.execute(db.select(Medida)).scalar_one()
-    assert m.ocorrencia_id == cenario["oc"].id and m.aluno_id == cenario["ana"].id
-    assert m.tipo == "advertencia_oral" and m.estado == "pendente"
-    assert m.data_aplicacao == HOJE - timedelta(days=2)
-
-
 def test_medida_aparece_na_ficha_da_ocorrencia(com_oc, cenario):
     _medida(com_oc, cenario["ana"])
     html = com_oc.get(_url(cenario["oc"])).get_data(as_text=True)
@@ -93,20 +84,14 @@ def test_medida_aparece_na_ficha_da_ocorrencia(com_oc, cenario):
     assert "pendente" in html.lower()
 
 
-def test_medida_so_para_alunos_intervenientes(com_oc, cenario):
-    _medida(com_oc, cenario["carla"])          # testemunha
-    _medida(com_oc, cenario["dino"])           # fora da ocorrência
+def test_medida_nao_se_aplica_a_aluno_fora_da_ocorrencia(com_oc, cenario):
+    _medida(com_oc, cenario["dino"])           # aluno que não está na ocorrência
     assert _contar(Medida) == 0
 
 
-def test_medida_recusa_dados_invalidos(com_oc, cenario):
+def test_medida_recusa_data_texto_aluno_invalido_e_descricao_longa(com_oc, cenario):
     ana = cenario["ana"]
-    _medida(com_oc, ana, data_aplicacao=(HOJE - timedelta(days=9)).isoformat())    # antes da ocorrência
-    _medida(com_oc, ana, data_aplicacao=(HOJE + timedelta(days=1)).isoformat())    # futura
     _medida(com_oc, ana, data_aplicacao="amanhã")
-    _medida(com_oc, ana, data_aplicacao="")
-    _medida(com_oc, ana, descricao="   ")
-    _medida(com_oc, ana, tipo="inventada")
     _medida(com_oc, ana, aluno_id="abc")
     _medida(com_oc, ana, descricao="x" * 1001)
     assert _contar(Medida) == 0
@@ -199,12 +184,6 @@ def test_historico_permite_abrir_cada_ocorrencia(com_oc, cenario):
     assert _url(cenario["oc"]) in html
 
 
-def test_historico_inclui_medidas_do_aluno(com_oc, cenario):
-    _medida(com_oc, cenario["ana"], descricao="Advertência escrita registada no processo.")
-    assert "Advertência escrita registada no processo." in _historico(com_oc, cenario["ana"]).get_data(as_text=True)
-    assert "Advertência escrita registada no processo." not in _historico(com_oc, cenario["bruno"]).get_data(as_text=True)
-
-
 def test_historico_pesquisa_por_nome_e_numero(com_oc, cenario):
     assert "Ana Silva" in com_oc.get("/coordenador/ocorrencias/historico?q=ana").get_data(as_text=True)
     assert "Bruno Costa" in com_oc.get("/coordenador/ocorrencias/historico?q=2").get_data(as_text=True)
@@ -213,13 +192,6 @@ def test_historico_pesquisa_por_nome_e_numero(com_oc, cenario):
 
 def test_historico_de_aluno_inexistente_da_404(coord):
     assert coord.get("/coordenador/ocorrencias/historico/999").status_code == 404
-
-
-def test_direcao_consulta_o_historico_e_abre_a_ocorrencia(direcao, cenario):
-    assert direcao.get("/coordenador/ocorrencias/historico").status_code == 200
-    html = _historico(direcao, cenario["ana"]).get_data(as_text=True)
-    assert "Ana Silva" in html and _url(cenario["oc"]) in html
-    assert direcao.get(_url(cenario["oc"])).status_code == 200
 
 
 def test_direcao_so_pode_ver_nao_altera(direcao, cenario):
@@ -233,22 +205,9 @@ def test_direcao_so_pode_ver_nao_altera(direcao, cenario):
     assert direcao.get("/coordenador/alunos").status_code == 403
 
 
-def test_administrador_nao_acede_ao_historico(admin, cenario):
-    assert admin.get("/coordenador/ocorrencias/historico").status_code == 403
-    assert _historico(admin, cenario["ana"]).status_code == 403
-    assert admin.get(_url(cenario["oc"])).status_code == 403
-
-
-def test_administrador_nao_ve_ocorrencias_na_ficha_do_aluno_nem_no_menu(admin, cenario):
+def test_administrador_nao_tem_ligacoes_para_ocorrencias_no_menu(admin, cenario):
     html = admin.get(f"/coordenador/alunos/{cenario['ana'].id}").get_data(as_text=True)
-    assert "Histórico de ocorrências" not in html and "Discussão no recreio" not in html
-    assert "/coordenador/ocorrencias" not in html           # nem ligações no menu
-
-
-def test_coordenador_ve_o_historico_na_ficha_do_aluno(com_oc, cenario):
-    html = com_oc.get(f"/coordenador/alunos/{cenario['ana'].id}").get_data(as_text=True)
-    assert "Histórico de ocorrências" in html
-    assert f"/coordenador/ocorrencias/historico/{cenario['ana'].id}" in html
+    assert "/coordenador/ocorrencias" not in html
 
 
 def test_historico_sem_sessao_vai_para_o_login(client, cenario):
@@ -276,12 +235,6 @@ def test_acrescentar_professor_e_funcionario_com_o_seu_papel(com_oc, cenario):
                         ("Sr. João Pinto", "funcionario", "interveniente")}
 
 
-def test_participantes_aparecem_na_consulta_da_ocorrencia(com_oc, cenario):
-    _pessoa(com_oc)
-    html = com_oc.get(_url(cenario["oc"])).get_data(as_text=True)
-    assert "Prof. Maria Mendes" in html
-
-
 def test_ocorrencia_pode_ficar_sem_testemunhas(com_oc, cenario):
     assert _contar(Interveniente) == 0
     r = com_oc.get(_url(cenario["oc"]))
@@ -295,13 +248,6 @@ def test_ocorrencia_pode_ficar_sem_testemunhas(com_oc, cenario):
 def test_participante_invalido_e_recusado(com_oc, extra):
     _pessoa(com_oc, **extra)
     assert _contar(Interveniente) == 0
-
-
-def test_remover_participante(com_oc, cenario):
-    _pessoa(com_oc)
-    p = db.session.execute(db.select(Interveniente)).scalar_one()
-    r = com_oc.post(_url(cenario["oc"], f"/intervenientes/{p.id}/remover"))
-    assert r.status_code == 302 and _contar(Interveniente) == 0
 
 
 def test_nao_se_remove_participante_de_outra_ocorrencia(com_oc, cenario):
@@ -342,3 +288,9 @@ def test_tipo_e_estado_da_medida_aparecem_com_acentos(com_oc, cenario):
     historico = _historico(com_oc, cenario["ana"]).get_data(as_text=True)
     assert "Advertência oral" in ficha and "Advertência oral" in historico
     assert "Pendente" in historico
+
+
+def test_administrador_nao_abre_ocorrencias(admin, cenario):
+    assert admin.get(_url(cenario["oc"])).status_code == 403
+    assert admin.get("/coordenador/ocorrencias/").status_code == 403
+    assert admin.get("/coordenador/ocorrencias/nova").status_code == 403
